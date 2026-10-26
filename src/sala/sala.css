@@ -1,0 +1,285 @@
+/*
+ * PRUEBA (rama prueba-sala): la sala a oscuras. Cada proyecto es una máquina, un rectángulo con su
+ * pantalla. Están todas encendidas a media luz, y la que tiene el cursor se prende entera y tira su
+ * luz sobre el piso. Es una sola cosa viva a la vez.
+ */
+
+.sala {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3vw, 40px);
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 5vw, 72px);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sala p {
+  margin: 0;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.numero {
+  color: var(--rojo);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* ── LA CABECERA ──────────────────────────────────────────────────── */
+
+.cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  gap: 2rem 4rem;
+  align-items: end;
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(2.75rem, 1.6rem + 4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.bajada {
+  margin-top: 1rem !important;
+  max-width: 34ch;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem);
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+/* Lo que se está mirando: cambia con el cursor, no salta de lugar. */
+.ficha {
+  min-height: 7.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--linea);
+}
+
+.ficha__nombre {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ficha__descripcion {
+  margin-top: 0.5rem !important;
+  line-height: 1.5;
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+
+/* ── LAS MÁQUINAS ─────────────────────────────────────────────────── */
+
+.maquinas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 36px) clamp(16px, 2.4vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maquina a {
+  display: grid;
+  gap: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.maquina__pantalla {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #15171a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition:
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.maquina__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  /* A media luz: se ve qué es, pero no compite con la prendida. */
+  filter: brightness(0.38) saturate(0.55);
+  transition: filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Sin captura ni loop: el número de la máquina, grande, donde iría la imagen. */
+.maquina__relleno {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.maquina__relleno::before {
+  content: attr(data-numero);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--tinta-3);
+}
+
+.maquina__rotulo {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 1.05rem;
+  color: var(--tinta-3);
+  transition: color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.maquina__nombre {
+  font-weight: 600;
+}
+
+/* La prendida: brillo entero, y su luz cae sobre el piso, debajo de la pantalla. */
+.maquina--prendida .maquina__pantalla {
+  translate: 0 -4px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 28px 70px -18px color-mix(in srgb, var(--luz) 55%, transparent);
+}
+
+.maquina--prendida .maquina__imagen {
+  filter: none;
+}
+
+.maquina--prendida .maquina__rotulo {
+  color: var(--tinta);
+}
+
+/* ── EL PIE ───────────────────────────────────────────────────────── */
+
+.pie {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto !important;
+  font-size: 0.95rem;
+  color: var(--tinta-3);
+}
+
+.pie .tecla + span + .tecla {
+  margin-left: 1.25rem;
+}
+
+.tecla {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding-inline: 0.45rem;
+  box-sizing: border-box;
+  border: 1px solid var(--linea);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.tecla__flechas {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+}
+
+.pie--tactil {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pie--teclado {
+    display: none;
+  }
+
+  .pie--tactil {
+    display: flex;
+  }
+}
+
+/* ── LOS AVISOS ───────────────────────────────────────────────────── */
+
+.aviso {
+  margin: auto !important;
+  text-align: center;
+  font-size: 1.15rem;
+  color: var(--tinta-2);
+}
+
+.aviso__titulo {
+  margin-bottom: 0.5rem !important;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--tinta);
+}
+
+/* ── ENTRAR ───────────────────────────────────────────────────────── */
+
+/* Al entrar, la sala se apaga alrededor de la elegida, que queda sola y a pleno. */
+.sala--entrando .cabecera,
+.sala--entrando .pie,
+.sala--entrando .maquina:not(.maquina--prendida) {
+  opacity: 0;
+  transition: opacity 160ms ease-in;
+}
+
+.sala--entrando .maquina--prendida .maquina__pantalla {
+  scale: 1.05;
+  transition: scale 180ms ease-in;
+}
+
+/* ── EN EL CELULAR ────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .maquinas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .cabecera {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En el celular cada máquina se ve entera: la ficha de arriba no suma. */
+  .ficha {
+    display: none;
+  }
+
+  .maquinas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .maquina__imagen {
+    filter: brightness(0.7) saturate(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maquina__pantalla,
+  .maquina__imagen,
+  .maquina__rotulo {
+    transition: none;
+  }
+}

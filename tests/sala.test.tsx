@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {cleanup, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {idiomaPreferido, TEXTOS} from '../src/i18n/textos.ts';
-import {Placa} from '../src/placa/Placa.tsx';
+import {idiomaPreferido, TEXTOS, texto} from '../src/i18n/textos.ts';
+import {Sala} from '../src/sala/Sala.tsx';
 
 // En jsdom, `import.meta.url` no es una URL file: y readFileSync no la acepta. Vitest corre desde la
 // raíz del repo.
@@ -35,24 +35,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('la placa', () => {
-  it('mientras el catálogo no llega, está arrancando y no lista nada', () => {
+describe('la sala', () => {
+  it('mientras el catálogo no llega, está prendiendo las luces y no muestra máquinas', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
-    render(<Placa idioma="es" />);
+    render(<Sala idioma="es" />);
     expect(screen.getByRole('status').textContent).toContain(TEXTOS.es['arranque.catalogo']);
     expect(filas()).toEqual([]);
   });
 
   it('pide el catálogo a /catalogo.json', () => {
     const fetch = servir(respuesta(EJEMPLO));
-    render(<Placa idioma="es" />);
+    render(<Sala idioma="es" />);
     expect(fetch).toHaveBeenCalledWith('/catalogo.json', expect.anything());
   });
 
-  it('con el catálogo de ejemplo, el título dice cuántos juegos hay y hay una fila numerada por cada uno', async () => {
+  it('con el catálogo de ejemplo, el título dice cuántos juegos hay y hay una máquina numerada por cada uno', async () => {
     servir(respuesta(EJEMPLO));
-    render(<Placa idioma="es" />);
-    expect(await screen.findByRole('heading', {name: '6 EN 1'})).toBeTruthy();
+    render(<Sala idioma="es" />);
+    expect(await screen.findByRole('heading', {name: texto('es', 'sala.titulo', {n: 6})})).toBeTruthy();
     expect(filas()).toEqual([
       '01 Audio',
       '02 Portfolio',
@@ -82,8 +82,8 @@ describe('la placa', () => {
         }),
       ),
     );
-    render(<Placa idioma="es" />);
-    expect(await screen.findByRole('heading', {name: '2 EN 1'})).toBeTruthy();
+    render(<Sala idioma="es" />);
+    expect(await screen.findByRole('heading', {name: texto('es', 'sala.titulo', {n: 2})})).toBeTruthy();
     expect(filas()).toEqual(['01 Uno', '03 Tres']);
   });
 
@@ -91,9 +91,9 @@ describe('la placa', () => {
     ['la red falla', new Error('sin red')],
     ['el servidor contesta un error', respuesta('Bad Gateway', false)],
     ['llega algo que no es un catálogo', respuesta('<html>no</html>')],
-  ])('si %s, muestra SIN SEÑAL, sin filas ni título', async (_caso, contestacion) => {
+  ])('si %s, muestra que se cortó la luz, sin máquinas ni título', async (_caso, contestacion) => {
     servir(contestacion);
-    render(<Placa idioma="es" />);
+    render(<Sala idioma="es" />);
     expect(await screen.findByText(TEXTOS.es['senal.titulo'])).toBeTruthy();
     expect(filas()).toEqual([]);
     expect(screen.queryByRole('heading')).toBeNull();
@@ -101,9 +101,9 @@ describe('la placa', () => {
 
   it('en inglés, los textos salen del diccionario en inglés', async () => {
     servir(respuesta(EJEMPLO));
-    render(<Placa idioma="en" />);
-    expect(await screen.findByRole('heading', {name: '6 IN 1'})).toBeTruthy();
-    expect(screen.getByRole('list', {name: TEXTOS.en['placa.lista']})).toBeTruthy();
+    render(<Sala idioma="en" />);
+    expect(await screen.findByRole('heading', {name: texto('en', 'sala.titulo', {n: 6})})).toBeTruthy();
+    expect(screen.getByRole('list', {name: TEXTOS.en['sala.lista']})).toBeTruthy();
   });
 });
 

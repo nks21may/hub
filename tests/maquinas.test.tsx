@@ -5,7 +5,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {TEXTOS} from '../src/i18n/textos.ts';
-import {Placa} from '../src/placa/Placa.tsx';
+import {Sala} from '../src/sala/Sala.tsx';
 
 const EJEMPLO = readFileSync(resolve(process.cwd(), 'ejemplos/catalogo.json'), 'utf8');
 const AUDIO = 'Pasa el audio de una pestaña de Chrome a un canal de voz de Discord.';
@@ -18,7 +18,7 @@ function servir(cuerpo: string): void {
   );
 }
 
-/** jsdom no trae matchMedia: la placa lo usa para saber si hay que ahorrar movimiento. */
+/** jsdom no trae matchMedia: la sala lo usa para saber si hay que ahorrar movimiento. */
 function movimientoReducido(reducido: boolean): void {
   vi.stubGlobal(
     'matchMedia',
@@ -31,16 +31,30 @@ function movimientoReducido(reducido: boolean): void {
   );
 }
 
-async function placaCargada(navegar = vi.fn(), idioma: 'es' | 'en' = 'es') {
-  render(<Placa idioma={idioma} navegar={navegar} />);
+async function salaAbierta(navegar = vi.fn(), idioma: 'es' | 'en' = 'es') {
+  render(<Sala idioma={idioma} navegar={navegar} />);
   await screen.findByRole('heading');
   return navegar;
 }
 
-function filaConCursor(): string {
-  const actual = screen.getAllByRole('link').filter((fila) => fila.getAttribute('aria-current'));
+function maquinaPrendida(): string {
+  const actual = screen.getAllByRole('link').filter((maquina) => maquina.getAttribute('aria-current'));
   expect(actual).toHaveLength(1);
   return (actual[0]?.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function unaFicha(stack: string, cambios: Record<string, unknown> = {}) {
+  return {
+    stack,
+    apagado: false,
+    hub: {
+      nombre: 'Equis',
+      url: `https://${stack}.nicolasdalessandro.dev/`,
+      desde: '2026-01-01',
+      descripcion: {es: 'Una equis.'},
+      ...cambios,
+    },
+  };
 }
 
 beforeEach(() => {
@@ -55,82 +69,83 @@ afterEach(() => {
 });
 
 describe('el cursor', () => {
-  it('arranca en el 01, y la vista previa muestra su ficha', async () => {
-    await placaCargada();
-    expect(filaConCursor()).toBe('01 Audio');
+  it('arranca en la 01, y la ficha muestra la suya', async () => {
+    await salaAbierta();
+    expect(maquinaPrendida()).toBe('01 Audio');
     expect(screen.getByText(AUDIO)).toBeTruthy();
   });
 
-  it('abajo y arriba lo mueven de a una fila, sin pasarse de las puntas', async () => {
-    await placaCargada();
+  it('abajo y arriba lo mueven sin pasarse de las puntas (de a una, sin layout que diga columnas)', async () => {
+    await salaAbierta();
     const usuario = userEvent.setup();
     await usuario.keyboard('{ArrowUp}');
-    expect(filaConCursor()).toBe('01 Audio');
+    expect(maquinaPrendida()).toBe('01 Audio');
     await usuario.keyboard('{ArrowDown}{ArrowDown}');
-    expect(filaConCursor()).toBe('03 Neonduel');
+    expect(maquinaPrendida()).toBe('03 Neonduel');
     await usuario.keyboard('{ArrowDown}'.repeat(10));
-    expect(filaConCursor()).toBe('06 Nonograma');
+    expect(maquinaPrendida()).toBe('06 Nonograma');
     await usuario.keyboard('{ArrowUp}');
-    expect(filaConCursor()).toBe('05 Museo');
+    expect(maquinaPrendida()).toBe('05 Museo');
   });
 
-  it('la vista previa muestra sólo la ficha de la fila con el cursor', async () => {
-    await placaCargada();
+  it('izquierda y derecha lo mueven de a una máquina', async () => {
+    await salaAbierta();
+    const usuario = userEvent.setup();
+    await usuario.keyboard('{ArrowRight}{ArrowRight}{ArrowLeft}');
+    expect(maquinaPrendida()).toBe('02 Portfolio');
+  });
+
+  it('la ficha muestra sólo la de la máquina prendida', async () => {
+    await salaAbierta();
     await userEvent.setup().keyboard('{ArrowDown}{ArrowDown}');
     expect(screen.getByText(NEONDUEL)).toBeTruthy();
     expect(screen.queryByText(AUDIO)).toBeNull();
   });
 
-  it('pasar el mouse por una fila le lleva el cursor', async () => {
-    await placaCargada();
+  it('pasar el mouse por una máquina la prende', async () => {
+    await salaAbierta();
     await userEvent.setup().hover(screen.getByRole('link', {name: /Museo/}));
-    expect(filaConCursor()).toBe('05 Museo');
+    expect(maquinaPrendida()).toBe('05 Museo');
   });
 
-  it('una ficha sin el idioma de la placa muestra el que tiene', async () => {
+  it('una ficha sin el idioma de la sala muestra el que tiene', async () => {
     servir(
       JSON.stringify({
         version: 1,
-        stacks: [
-          {
-            stack: 'x',
-            apagado: false,
-            hub: {
-              nombre: 'Equis',
-              url: 'https://x.nicolasdalessandro.dev/',
-              desde: '2026-01-01',
-              descripcion: {en: 'Only in English.'},
-            },
-          },
-        ],
+        stacks: [unaFicha('x', {descripcion: {en: 'Only in English.'}})],
       }),
     );
-    await placaCargada();
+    await salaAbierta();
     expect(screen.getByText('Only in English.')).toBeTruthy();
   });
 });
 
-describe('la vista previa', () => {
-  it('sin vista muestra el relleno de la placa, y con vista muestra el loop de la app', async () => {
+describe('las pantallas', () => {
+  it('una máquina sin loop ni captura muestra su número', async () => {
+    servir(JSON.stringify({version: 1, stacks: [unaFicha('x')]}));
+    const {container} = render(<Sala idioma="es" navegar={vi.fn()} />);
+    await screen.findByRole('heading');
+    expect(container.querySelector('.maquina__relleno')?.getAttribute('data-numero')).toBe('01');
+  });
+
+  it('el loop de la app suena sólo en la máquina prendida', async () => {
     const vista = 'https://museo.nicolasdalessandro.dev/vista.mp4';
     const catalogo = JSON.parse(EJEMPLO);
     catalogo.stacks.find((s: {stack: string}) => s.stack === 'museo').hub.vista = vista;
     servir(JSON.stringify(catalogo));
-    const {container} = render(<Placa idioma="es" navegar={vi.fn()} />);
+    const {container} = render(<Sala idioma="es" navegar={vi.fn()} />);
     await screen.findByRole('heading');
 
-    expect(container.querySelector('.vista video')).toBeNull();
-    expect(container.querySelector('.vista .relleno')?.textContent).toContain('01');
-
+    expect(container.querySelector('video')).toBeNull();
     await userEvent.setup().hover(screen.getByRole('link', {name: /Museo/}));
-    expect(container.querySelector('.vista video')?.getAttribute('src')).toBe(vista);
+    expect(container.querySelector('video')?.getAttribute('src')).toBe(vista);
   });
 });
 
 describe('entrar', () => {
-  it('cada fila es un link a la url de su ficha', async () => {
-    await placaCargada();
-    expect(screen.getAllByRole('link').map((fila) => fila.getAttribute('href'))).toEqual([
+  it('cada máquina es un link a la url de su ficha', async () => {
+    await salaAbierta();
+    expect(screen.getAllByRole('link').map((maquina) => maquina.getAttribute('href'))).toEqual([
       'https://audio.nicolasdalessandro.dev/',
       'https://nicolasdalessandro.dev/',
       'https://neonduel.nicolasdalessandro.dev/',
@@ -140,35 +155,35 @@ describe('entrar', () => {
     ]);
   });
 
-  it('Enter abre el juego del cursor', async () => {
-    const navegar = await placaCargada();
+  it('Enter abre la máquina prendida', async () => {
+    const navegar = await salaAbierta();
     await userEvent.setup().keyboard('{ArrowDown}{ArrowDown}{Enter}');
     expect(navegar).toHaveBeenCalledTimes(1);
     expect(navegar).toHaveBeenCalledWith('https://neonduel.nicolasdalessandro.dev/');
   });
 
-  it('un click en una fila entra a ese juego', async () => {
-    const navegar = await placaCargada();
+  it('un click en una máquina entra a esa', async () => {
+    const navegar = await salaAbierta();
     await userEvent.setup().click(screen.getByRole('link', {name: /Museo/}));
     expect(navegar).toHaveBeenCalledTimes(1);
     expect(navegar).toHaveBeenCalledWith('https://museo.nicolasdalessandro.dev/');
   });
 
-  it('con movimiento reducido entra en el acto, sin apagar la pantalla', async () => {
-    const {container} = render(<Placa idioma="es" navegar={vi.fn()} />);
+  it('con movimiento reducido entra en el acto, sin apagar la sala', async () => {
+    const {container} = render(<Sala idioma="es" navegar={vi.fn()} />);
     await screen.findByRole('heading');
     fireEvent.keyDown(window, {key: 'Enter'});
-    expect(container.querySelector('.pantalla--entrando')).toBeNull();
+    expect(container.querySelector('.sala--entrando')).toBeNull();
   });
 
-  it('con movimiento, la pantalla se apaga y recién después entra', async () => {
+  it('con movimiento, la sala se apaga alrededor y recién después entra', async () => {
     movimientoReducido(false);
     const navegar = vi.fn();
-    const {container} = render(<Placa idioma="es" navegar={navegar} />);
+    const {container} = render(<Sala idioma="es" navegar={navegar} />);
     await screen.findByRole('heading');
     vi.useFakeTimers();
     fireEvent.keyDown(window, {key: 'Enter'});
-    expect(container.querySelector('.pantalla--entrando')).not.toBeNull();
+    expect(container.querySelector('.sala--entrando')).not.toBeNull();
     expect(navegar).not.toHaveBeenCalled();
     act(() => {
       vi.advanceTimersByTime(200);
@@ -179,7 +194,7 @@ describe('entrar', () => {
 
 describe('el pie', () => {
   it('dice cómo elegir y cómo jugar', async () => {
-    await placaCargada();
+    await salaAbierta();
     expect(screen.getByText(TEXTOS.es['pie.elegir'])).toBeTruthy();
     expect(screen.getByText(TEXTOS.es['pie.jugar'])).toBeTruthy();
   });

@@ -1,45 +1,47 @@
 /**
- * Los textos de la placa, en español e inglés (ADR-0008). Ningún texto visible se escribe en un
+ * Los textos de la sala, en español e inglés (ADR-0008). Ningún texto visible se escribe en un
  * componente: sale de acá. `en` está tipado con las claves de `es`, así que a un idioma no le puede
- * faltar una clave sin que falle `tsc`. La voz es la del encargado del bar (PRODUCT.md).
+ * faltar una clave sin que falle `tsc`. La voz es la del encargado del local (PRODUCT.md).
  */
 
 export type Idioma = 'es' | 'en';
 export const IDIOMAS: readonly Idioma[] = ['es', 'en'];
 
 const es = {
-  'placa.titulo': '{n} EN 1',
-  'placa.lista': 'Juegos',
-  'placa.vacia': 'TODAVÍA NO HAY JUEGOS. VOLVÉ MAÑANA.',
-  'arranque.placa': 'PLACA MULTIJUEGO V1.0',
-  'arranque.ram': 'CHEQUEO DE RAM ....... OK',
-  'arranque.catalogo': 'LEYENDO EL CATÁLOGO ...',
-  'senal.titulo': 'SIN SEÑAL',
-  'senal.detalle': 'ALGUIEN PISÓ EL CABLE. PROBÁ EN UN RATO.',
-  'pie.flechas': 'Flechas arriba y abajo:',
-  'pie.elegir': 'ELEGIR',
-  'pie.enter': 'ENTER',
-  'pie.jugar': 'JUGAR',
-  'pie.tactil': 'TOCÁ UN JUEGO Y ADENTRO',
+  'sala.titulo': '{n} máquinas',
+  'sala.titulo.una': '1 máquina',
+  'sala.bajada': 'Todo lo que está enchufado en nicolasdalessandro.dev. Elegí una y metele.',
+  'sala.lista': 'Máquinas',
+  'sala.vacia': 'Todavía no hay máquinas. Volvé mañana.',
+  'arranque.catalogo': 'Prendiendo las luces…',
+  'senal.titulo': 'Se cortó la luz.',
+  'senal.detalle': 'Alguien pisó el cable. Probá en un rato.',
+  'ficha.entrar': 'Entrar',
+  'pie.flechas': 'Flechas:',
+  'pie.elegir': 'elegir',
+  'pie.enter': 'Enter',
+  'pie.jugar': 'jugar',
+  'pie.tactil': 'Tocá una y adentro.',
 } as const;
 
 export type ClaveDeTexto = keyof typeof es;
 export type Textos = Record<ClaveDeTexto, string>;
 
 const en: Textos = {
-  'placa.titulo': '{n} IN 1',
-  'placa.lista': 'Games',
-  'placa.vacia': 'NO GAMES YET. COME BACK TOMORROW.',
-  'arranque.placa': 'MULTIGAME BOARD V1.0',
-  'arranque.ram': 'RAM CHECK ............ OK',
-  'arranque.catalogo': 'READING THE CATALOG ...',
-  'senal.titulo': 'NO SIGNAL',
-  'senal.detalle': 'SOMEBODY TRIPPED ON THE CABLE. TRY AGAIN SOON.',
-  'pie.flechas': 'Up and down arrows:',
-  'pie.elegir': 'SELECT',
-  'pie.enter': 'ENTER',
-  'pie.jugar': 'PLAY',
-  'pie.tactil': 'TAP A GAME AND YOU’RE IN',
+  'sala.titulo': '{n} machines',
+  'sala.titulo.una': '1 machine',
+  'sala.bajada': 'Everything plugged in at nicolasdalessandro.dev. Pick one and go.',
+  'sala.lista': 'Machines',
+  'sala.vacia': 'No machines yet. Come back tomorrow.',
+  'arranque.catalogo': 'Turning the lights on…',
+  'senal.titulo': 'The power’s out.',
+  'senal.detalle': 'Somebody tripped on the cable. Try again soon.',
+  'ficha.entrar': 'Enter',
+  'pie.flechas': 'Arrows:',
+  'pie.elegir': 'pick',
+  'pie.enter': 'Enter',
+  'pie.jugar': 'play',
+  'pie.tactil': 'Tap one and you’re in.',
 };
 
 export const TEXTOS: Record<Idioma, Textos> = {es, en};
@@ -56,7 +58,7 @@ export function texto(
 }
 
 /**
- * El primer idioma de las preferencias del navegador que la placa conoce. Si no conoce ninguno,
+ * El primer idioma de las preferencias del navegador que la sala conoce. Si no conoce ninguno,
  * inglés; si el navegador no dice nada, español.
  */
 export function idiomaPreferido(preferencias: readonly string[]): Idioma {
