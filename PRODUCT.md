@@ -68,6 +68,11 @@ Es la cara informal y jugable de los sitios propios: `portfolio4` es la ficha t�
   IBM Plex Mono, filas etiqueta/valor) ni la tele de `museo`.
 - **Nada de arcade de neón y pixel art genérico**: es el riesgo conocido de la metáfora
   ([ADR-0006](docs/adr/0006-el-concepto-es-una-sala-de-fichines.md)).
+- **Nada retro**: ni CRT, ni pixel art, ni neón, ni arcoíris. Lo sumó el usuario el 2026-10-26,
+  después de ver la placa terminada ("se ve muy retro y no me representa").
+- **Que se sienta del dueño y tenga gracia**: lo propio sale de Córdoba capital y su estilo
+  cordobés, de los juegos que hace y del oficio de construirlos (el usuario, 2026-10-26). Un
+  diseño correcto pero que podría ser de cualquiera no cumple.
 
 ## Evidence on Hand
 

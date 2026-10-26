@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import react from '@vitejs/plugin-react';
 import type {Plugin} from 'vite';
 import {defineConfig} from 'vitest/config';
@@ -22,6 +23,15 @@ function catalogoDeEjemplo(): Plugin {
 
 export default defineConfig({
   plugins: [react(), catalogoDeEjemplo()],
+  // Dos páginas mientras se comparan: la placa en `/` y el prototipo del mundo en `/mundo.html`.
+  build: {
+    rolldownOptions: {
+      input: {
+        placa: fileURLToPath(new URL('./index.html', import.meta.url)),
+        mundo: fileURLToPath(new URL('./mundo.html', import.meta.url)),
+      },
+    },
+  },
   test: {
     // El entorno por defecto es Node: la lectura del catálogo no toca el DOM. Los
     // tests de UI piden jsdom con el comentario `@vitest-environment jsdom` al

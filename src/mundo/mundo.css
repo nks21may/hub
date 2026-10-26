@@ -1,0 +1,1172 @@
+/*
+ * La galería del centro. Los tokens salen del contrato de dirección
+ * (.impeccable/surfaces/mundo-html.md): poché de tinta, paredes lila, granito, el violeta del
+ * jacarandá, el amarillo de la tipa y el bronce de los marcos. De noche (hora de Córdoba) cambian
+ * el cielo y las paredes, y las vidrieras quedan como lo único con luz propia.
+ */
+:root {
+  --tinta: #231d2e;
+  --tinta-suave: #4b4259;
+  --cielo: #5aaee8;
+  --cielo-bajo: #9dd2f2;
+  --sierra-lejos: #93b3d6;
+  --sierra-cerca: #7695bf;
+  --vecino: #bdb5d3;
+  --vecino-ventana: #9d94ba;
+  --jacaranda: #6c48bf;
+  --jacaranda-claro: #7d58d0;
+  --jacaranda-flor: #b9a2ef;
+  --tipa: #f4c430;
+  --tipa-hondo: #b98a0c;
+  --hoja: #5f8c3c;
+  --hoja-clara: #84ad55;
+  --tronco: #5c4636;
+  --pared: #ede8f4;
+  --revestimiento: #dad1e8;
+  --granito: #c6beb2;
+  --granito-pinta: #7d756b;
+  --granito-pinta-clara: #f4f0e9;
+  --bronce: #6e4d30;
+  --vidrio-bronce: rgb(92 64 40 / 0.62);
+  --chapa: #2b2338;
+  --persiana: #9690a3;
+  --persiana-junta: #75708a;
+  --papel: #fdfbf6;
+  --cinta: rgb(242 232 186 / 0.8);
+  --rojo-aviso: #c13029;
+  --vereda: #c9c2b7;
+  --vereda-junta: #aea79c;
+  --texto-vereda: var(--tinta);
+  --texto-vereda-suave: #4b4259;
+  --vidrio-escalera: rgb(255 255 255 / 0.32);
+  --placa-letra: #f4e7c6;
+  --lampara: var(--tinta-suave);
+  --letra-blanca: #f5f2f9;
+  --texto-pie: #efe9f7;
+  --texto-pie-suave: #bcb1cf;
+
+  --letra-cartel: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --letra-mano: 'Mansalva', 'Archivo Variable', cursive;
+
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--tinta);
+}
+
+.mundo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--tinta);
+  font-family: var(--letra-cartel);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mundo[data-hora='noche'] {
+  --cielo: #17173a;
+  --cielo-bajo: #2a2858;
+  --sierra-lejos: #2d2f5c;
+  --sierra-cerca: #23244c;
+  --vecino: #2b2948;
+  --vecino-ventana: #e3b950;
+  --pared: #3b3453;
+  --revestimiento: #4a4166;
+  --granito: #5e586b;
+  --granito-pinta: #3e3949;
+  --granito-pinta-clara: #8a8496;
+  --hoja: #2f4a2a;
+  --hoja-clara: #3f5f33;
+  --jacaranda-claro: #5e47a3;
+  --jacaranda-flor: #8a76c9;
+  --lampara: var(--tipa);
+  --vereda: #393343;
+  --vereda-junta: #2c2735;
+  --texto-vereda: var(--texto-pie);
+  --texto-vereda-suave: var(--texto-pie-suave);
+  --vidrio-escalera: rgb(255 255 255 / 0.06);
+}
+
+.mundo[data-fase='sin-luz'] {
+  --lampara: var(--tinta-suave);
+  --vecino-ventana: #3a3757;
+}
+
+.mundo ::selection {
+  background: var(--jacaranda);
+  color: var(--papel);
+}
+
+.mundo :focus-visible {
+  outline: 2px solid var(--tipa);
+  outline-offset: 2px;
+}
+
+/* El lugar: el cielo arriba y la vereda abajo, a todo el ancho; la galería al centro. */
+.sitio {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--cielo) 35%, var(--cielo-bajo));
+}
+
+.sitio::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--m) * var(--suelo));
+  background: var(--vereda);
+  border-top: 2px solid var(--vereda-junta);
+}
+
+.escena {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+/* Los planos de atrás, que se corren al caminar. */
+.fondo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fondo__plano {
+  position: absolute;
+  left: calc(var(--m) * -4);
+  bottom: calc(var(--m) * var(--suelo));
+  width: calc(100% + var(--m) * 8);
+  transition: transform 0.12s linear;
+}
+
+.fondo__plano--sierras {
+  transform: translateX(calc(var(--desvio) * var(--m) * -0.04));
+}
+
+.fondo__plano--vecinos {
+  transform: translateX(calc(var(--desvio) * var(--m) * -0.1));
+}
+
+.sierra--lejos {
+  fill: var(--sierra-lejos);
+}
+
+.sierra--cerca {
+  fill: var(--sierra-cerca);
+}
+
+.vecino {
+  fill: var(--vecino);
+}
+
+.vecino__ventana {
+  fill: var(--vecino-ventana);
+}
+
+.arbol-lugar {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.arbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arbol__tronco {
+  fill: var(--tronco);
+}
+
+.arbol--jacaranda .arbol__copa {
+  fill: var(--jacaranda);
+}
+
+.arbol--jacaranda .arbol__copa--clara {
+  fill: var(--jacaranda-claro);
+}
+
+.arbol--jacaranda .arbol__flor {
+  fill: var(--jacaranda-flor);
+}
+
+.arbol--tipa .arbol__copa {
+  fill: var(--hoja);
+}
+
+.arbol--tipa .arbol__copa--clara {
+  fill: var(--hoja-clara);
+}
+
+.arbol--tipa .arbol__flor {
+  fill: var(--tipa);
+}
+
+/* El corte. */
+.arquitectura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.poche {
+  fill: var(--tinta);
+}
+
+.pared {
+  fill: var(--pared);
+}
+
+.revestimiento {
+  fill: var(--revestimiento);
+}
+
+.granito {
+  fill: var(--granito);
+}
+
+.granito__pinta {
+  fill: var(--granito-pinta);
+}
+
+.granito__pinta--clara {
+  fill: var(--granito-pinta-clara);
+}
+
+.lampara line {
+  stroke: var(--tinta);
+  stroke-width: 0.04;
+}
+
+.lampara ellipse {
+  fill: var(--lampara);
+}
+
+.camino {
+  stroke: var(--jacaranda);
+  stroke-width: 0.07;
+  stroke-linecap: round;
+}
+
+.camino__parada {
+  fill: var(--jacaranda);
+}
+
+.escalera__cuerpo {
+  fill: var(--jacaranda);
+}
+
+.escalera__peldanos {
+  fill: none;
+  stroke: var(--granito-pinta-clara);
+  stroke-width: 0.1;
+  stroke-dasharray: 0.22 0.1;
+  animation: peldanos 1.4s linear infinite;
+}
+
+.escalera__baranda {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 0.12;
+  stroke-linecap: round;
+}
+
+.escalera__vidrio {
+  fill: var(--vidrio-escalera);
+  stroke: var(--tinta);
+  stroke-width: 0.03;
+}
+
+.ascensor__hueco {
+  fill: var(--vidrio-escalera);
+  stroke: var(--tinta);
+  stroke-width: 0.06;
+}
+
+.ascensor__puerta {
+  fill: var(--revestimiento);
+  stroke: var(--bronce);
+  stroke-width: 0.06;
+}
+
+.cabina {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  border: calc(var(--m) * 0.07) solid var(--tinta);
+  border-radius: calc(var(--m) * 0.08);
+  background: var(--jacaranda);
+  transform: translateY(calc(var(--m) * var(--y) - 100%));
+  pointer-events: none;
+}
+
+.cabina::after {
+  content: '';
+  position: absolute;
+  inset: 12% 14% 38%;
+  border-radius: calc(var(--m) * 0.04);
+  background: rgb(255 255 255 / 0.35);
+}
+
+@keyframes peldanos {
+  to {
+    stroke-dashoffset: -0.64;
+  }
+}
+
+.bano__puerta {
+  fill: var(--revestimiento);
+  stroke: var(--tinta);
+  stroke-width: 0.05;
+}
+
+.bano__picaporte {
+  fill: var(--tinta);
+}
+
+.felpudo {
+  fill: var(--bronce);
+}
+
+/* La puerta a la calle: se ve la vereda de afuera, con el marco de bronce y las hojas abiertas. */
+.calle-afuera {
+  fill: var(--cielo-bajo);
+}
+
+.portal__marco {
+  fill: none;
+  stroke: var(--bronce);
+  stroke-width: 0.1;
+}
+
+.portal__hoja {
+  fill: var(--vidrio-bronce);
+  stroke: var(--bronce);
+  stroke-width: 0.04;
+}
+
+.umbral {
+  fill: var(--granito);
+}
+
+/* El cartel de la azotea: letras de acrílico amarillo, con su espesor, y la chapa del conteo. */
+.cartel {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--m) * 0.14);
+  margin: 0;
+  text-align: center;
+}
+
+.cartel__nombre {
+  color: var(--tipa);
+  font-size: calc(var(--m) * 1.02);
+  font-stretch: 125%;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.cartel__conteo {
+  color: var(--papel);
+  font-size: calc(var(--m) * 0.27);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.fachada {
+  fill: var(--jacaranda);
+}
+
+.piso-tocable {
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Los locales: marquesina, vidriera 4:3 con marco de bronce y la puerta de vidrio bronce. */
+.local {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.local > * {
+  position: absolute;
+}
+
+.marquesina {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--chapa);
+  border-radius: calc(var(--m) * 0.04);
+}
+
+.marquesina__nombre {
+  color: var(--tipa);
+  font-size: calc(var(--m) * 0.4);
+  font-stretch: clamp(62%, calc(140% - var(--largo) * 4%), 125%);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vidrio {
+  z-index: 0;
+  overflow: hidden;
+  background: var(--tinta);
+  outline: calc(var(--m) * 0.07) solid var(--bronce);
+}
+
+.vidrio img,
+.vidrio video,
+.entrando img,
+.entrando video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El reflejo del vidrio: una franja, no un brillo. */
+.vidrio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgb(255 255 255 / 0.14) 37% 45%,
+    transparent 46% 52%,
+    rgb(255 255 255 / 0.08) 53% 56%,
+    transparent 57%
+  );
+  pointer-events: none;
+}
+
+.vidrio__calco {
+  position: absolute;
+  right: calc(var(--m) * 0.1);
+  bottom: calc(var(--m) * 0.1);
+  padding: 0.15em 0.45em;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: max(9px, calc(var(--m) * 0.14));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  rotate: -2deg;
+}
+
+.vidrio__relleno {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--jacaranda);
+  color: var(--tipa);
+  font-size: calc(var(--m) * 0.5);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.luz {
+  z-index: 1;
+  background: linear-gradient(rgb(255 244 210 / 0.55), rgb(255 244 210 / 0) 75%);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+  pointer-events: none;
+}
+
+.vidriera--resaltada .luz,
+.mundo[data-hora='noche'] .vidriera .luz {
+  opacity: 1;
+}
+
+.puerta {
+  z-index: 1;
+  background: var(--tinta);
+  outline: calc(var(--m) * 0.06) solid var(--bronce);
+}
+
+.puerta__hoja {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.12) 39% 50%, transparent 51%),
+    var(--vidrio-bronce);
+  transform-origin: 100% 50%;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.puerta__hoja::after {
+  content: '';
+  position: absolute;
+  top: 48%;
+  left: 14%;
+  width: calc(var(--m) * 0.06);
+  height: calc(var(--m) * 0.55);
+  border-radius: 99px;
+  background: var(--papel);
+}
+
+.vidriera--resaltada .puerta__hoja {
+  transform: perspective(calc(var(--m) * 5)) rotateY(-32deg);
+}
+
+.puerta__numero {
+  position: absolute;
+  inset: 8% 0 auto;
+  color: var(--papel);
+  font-size: calc(var(--m) * 0.3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  text-align: center;
+}
+
+.persiana {
+  z-index: 2;
+  background: repeating-linear-gradient(
+    var(--persiana) 0 calc(var(--m) * 0.11),
+    var(--persiana-junta) calc(var(--m) * 0.11) calc(var(--m) * 0.14)
+  );
+  transform-origin: 50% 0;
+}
+
+.persiana--sube {
+  animation: subir-persiana 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--orden) * 55ms + 120ms);
+}
+
+@keyframes subir-persiana {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+/* El local vacío: el vidrio blanqueado con cal y el aviso. */
+.marquesina--vacia {
+  background: var(--chapa);
+}
+
+.vidrio--blanqueado {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    100deg,
+    var(--papel) 0 calc(var(--m) * 0.28),
+    var(--revestimiento) calc(var(--m) * 0.28) calc(var(--m) * 0.34)
+  );
+}
+
+.local--alquila .puerta,
+.local--cerrado .puerta {
+  background: var(--vidrio-bronce);
+}
+
+.aviso {
+  display: grid;
+  gap: calc(var(--m) * 0.06);
+  padding: calc(var(--m) * 0.14) calc(var(--m) * 0.24);
+  border: calc(var(--m) * 0.05) solid var(--rojo-aviso);
+  background: var(--papel);
+  text-align: center;
+  rotate: -2deg;
+}
+
+.aviso__titulo {
+  color: var(--rojo-aviso);
+  font-size: calc(var(--m) * 0.42);
+  font-stretch: 85%;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.aviso__detalle {
+  color: var(--tinta);
+  font-family: var(--letra-mano);
+  font-size: calc(var(--m) * 0.26);
+}
+
+/* El directorio: letras blancas sobre paño, en una tabla de celdas fijas. */
+.directorio {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: calc(var(--m) * 0.16) calc(var(--m) * 0.14);
+  border: calc(var(--m) * 0.07) solid var(--bronce);
+  background-color: #1e1926;
+  background-image: repeating-linear-gradient(
+    transparent 0 calc(var(--m) * 0.09),
+    rgb(255 255 255 / 0.05) calc(var(--m) * 0.09) calc(var(--m) * 0.1)
+  );
+}
+
+.directorio__titulo {
+  margin: 0 0 calc(var(--m) * 0.1) calc(var(--m) * 0.08);
+  color: var(--tipa);
+  font-size: calc(var(--m) * 0.19);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.directorio ol {
+  display: grid;
+  gap: calc(var(--m) * 0.03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directorio a {
+  display: flex;
+  gap: calc(var(--m) * 0.14);
+  overflow: hidden;
+  padding: calc(var(--m) * 0.03) calc(var(--m) * 0.08);
+  border-radius: 2px;
+  color: var(--letra-blanca);
+  font-size: calc(var(--m) * 0.23);
+  font-stretch: 82%;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.directorio a:hover,
+.directorio .directorio__fila--foco {
+  background: var(--jacaranda);
+}
+
+.directorio__numero {
+  color: var(--tipa);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Los carteles a mano del encargado, pegados con cinta. */
+.papel,
+.estado {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.papel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--m) * 0.16) calc(var(--m) * 0.1) calc(var(--m) * 0.1);
+  font-family: var(--letra-mano);
+  font-size: calc(var(--m) * 0.2);
+  line-height: 1.05;
+  text-align: center;
+  rotate: -2deg;
+}
+
+.papel::before,
+.estado::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--m) * -0.08);
+  left: 50%;
+  width: calc(var(--m) * 0.55);
+  height: calc(var(--m) * 0.16);
+  translate: -50% 0;
+  background: var(--cinta);
+  rotate: 4deg;
+}
+
+.papel--bhop {
+  font-size: calc(var(--m) * 0.19);
+  rotate: 2.5deg;
+}
+
+.papel--bano {
+  font-size: calc(var(--m) * 0.16);
+}
+
+/* La placa de bronce de la entrada y la chapa del kiosco. */
+.placa,
+.chapa {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  box-sizing: border-box;
+  margin: 0;
+  place-items: center;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.placa {
+  border-radius: calc(var(--m) * 0.05);
+  background: var(--bronce);
+  color: var(--placa-letra);
+  font-size: max(9px, calc(var(--m) * 0.17));
+  font-stretch: 90%;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.chapa {
+  background: var(--chapa);
+  color: var(--tipa);
+  font-size: calc(var(--m) * 0.27);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.kiosco__toldo {
+  fill: var(--jacaranda);
+}
+
+.kiosco__raya {
+  fill: var(--papel);
+}
+
+.kiosco__vitrina {
+  fill: rgb(255 255 255 / 0.45);
+  stroke: var(--bronce);
+  stroke-width: 0.05;
+}
+
+.kiosco__mostrador {
+  fill: var(--bronce);
+}
+
+.golosina--a {
+  fill: var(--tipa);
+}
+
+.golosina--b {
+  fill: var(--rojo-aviso);
+}
+
+.golosina--c {
+  fill: var(--jacaranda-claro);
+}
+
+.papel__firma {
+  margin-top: 0.3em;
+  color: var(--tinta-suave);
+  font-size: 0.75em;
+}
+
+.estado {
+  display: grid;
+  place-content: center;
+  padding: calc(var(--m) * 0.2);
+  text-align: center;
+  rotate: -1.5deg;
+}
+
+.estado--abriendo {
+  font-size: calc(var(--m) * 0.36);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.estado__titulo {
+  margin: 0;
+  font-family: var(--letra-mano);
+  font-size: calc(var(--m) * 0.75);
+  line-height: 1;
+}
+
+.estado__detalle {
+  margin: calc(var(--m) * 0.15) 0 0;
+  font-family: var(--letra-mano);
+  font-size: calc(var(--m) * 0.3);
+}
+
+/* El caminante, con la única marca de «estás acá». */
+.caminante {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: calc(var(--m) * 0.95);
+  height: calc(var(--m) * 1.9);
+  transform: translate(calc(var(--m) * var(--x) - 50%), calc(var(--m) * var(--y) - 100%));
+  pointer-events: none;
+}
+
+.caminante__aca {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 0.25em 0.6em;
+  translate: -50% calc(var(--m) * -0.14);
+  border-radius: 99px;
+  background: var(--jacaranda);
+  color: var(--papel);
+  font-size: max(10px, calc(var(--m) * 0.19));
+  font-stretch: 90%;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.caminante__aca::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 0.35em solid transparent;
+  border-top-color: var(--jacaranda);
+}
+
+.figura {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.figura__pierna rect,
+.figura__pelo,
+.figura__ojo {
+  fill: var(--tinta);
+}
+
+.figura__zapa {
+  fill: var(--granito-pinta-clara);
+}
+
+.figura__remera {
+  fill: var(--tipa);
+}
+
+.figura__piel {
+  fill: #d49d78;
+}
+
+.figura__mate {
+  fill: var(--bronce);
+}
+
+.figura__bombilla {
+  stroke: #cfc9d6;
+  stroke-width: 0.25;
+  stroke-linecap: round;
+}
+
+.figura__pierna {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.figura--andando .figura__pierna--adelante {
+  animation: paso 0.36s ease-in-out infinite alternate;
+}
+
+.figura--andando .figura__pierna--atras {
+  animation: paso 0.36s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes paso {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+
+/* La vereda de abajo: lo que muestra el local de enfrente y cómo se usa la galería. */
+.pie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 28px;
+  padding: 12px clamp(16px, 3vw, 40px) 14px;
+  background-color: var(--vereda);
+  background-image:
+    linear-gradient(90deg, var(--vereda-junta) 2px, transparent 2px),
+    linear-gradient(var(--vereda-junta) 2px, transparent 2px);
+  background-size: 36px 36px;
+  background-position: -1px -1px;
+  color: var(--texto-vereda);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* El cartel de la calle, en la esquina de la vereda. */
+.calle {
+  flex: none;
+  margin: 0;
+  padding: 3px 10px;
+  border: 2px solid var(--papel);
+  border-radius: 3px;
+  background: var(--chapa);
+  color: var(--papel);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  outline: 2px solid var(--chapa);
+}
+
+.cartelera {
+  flex: 1 1 26rem;
+  min-height: 1.4em;
+  margin: 0;
+}
+
+.cartelera__local {
+  color: var(--jacaranda);
+  font-size: 0.85em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.cartelera__nombre {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cartelera__descripcion {
+  color: var(--texto-vereda-suave);
+}
+
+.mundo[data-hora='noche'] .cartelera__local {
+  color: var(--tipa);
+}
+
+.ayuda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  color: var(--texto-vereda);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ayuda__par {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tecla {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--tinta);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.45);
+  color: var(--texto-pie);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tecla__flecha {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+}
+
+.ayuda--tactil {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .ayuda--teclado {
+    display: none;
+  }
+
+  .ayuda--tactil {
+    display: flex;
+  }
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Entrar: la vidriera crece hasta llenar la pantalla. */
+.entrando {
+  position: fixed;
+  z-index: 50;
+  overflow: hidden;
+  background: var(--tinta);
+  animation: entrar 210ms cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+}
+
+.entrando .vidrio__calco {
+  display: none;
+}
+
+@keyframes entrar {
+  from {
+    top: var(--desde-y);
+    left: var(--desde-x);
+    width: var(--desde-ancho);
+    height: var(--desde-alto);
+  }
+  to {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+  }
+}
+
+/* El celular: tres pisos de dos locales y el directorio en la vereda. */
+.mundo--angosta {
+  grid-template-rows: auto 1fr;
+  height: auto;
+  min-height: 100dvh;
+}
+
+.mundo--angosta .cartel__nombre {
+  font-size: calc(var(--m) * 0.62);
+  font-stretch: 82%;
+}
+
+.mundo--angosta .cartel__conteo {
+  font-size: max(10px, calc(var(--m) * 0.3));
+}
+
+.mundo--angosta .vidrio__calco {
+  right: 3px;
+  bottom: 3px;
+  font-size: 8px;
+}
+
+.mundo--angosta .papel--bhop {
+  font-size: max(8px, calc(var(--m) * 0.2));
+}
+
+.mundo--angosta .papel__firma {
+  display: none;
+}
+
+.papel--traba {
+  rotate: 3deg;
+}
+
+.mundo--angosta .papel--traba {
+  font-size: max(8px, calc(var(--m) * 0.2));
+}
+
+.mundo--angosta .placa {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.mundo--angosta .calle {
+  align-self: flex-start;
+}
+
+.mundo--angosta .marquesina__nombre {
+  font-size: max(10px, calc(var(--m) * 0.42));
+}
+
+.mundo--angosta .puerta__numero {
+  font-size: max(10px, calc(var(--m) * 0.32));
+}
+
+.mundo--angosta .pie {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.mundo--angosta .cartelera {
+  flex: none;
+}
+
+.directorio--abajo {
+  position: static;
+  padding: 10px 10px 12px;
+  border-width: 3px;
+}
+
+.directorio--abajo .directorio__titulo {
+  margin: 0 0 8px 6px;
+  font-size: 11px;
+}
+
+.directorio--abajo ol {
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+
+.directorio--abajo a {
+  gap: 8px;
+  padding: 9px 6px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo__plano {
+    transform: none;
+    transition: none;
+  }
+
+  .escalera__peldanos,
+  .figura--andando .figura__pierna--adelante,
+  .figura--andando .figura__pierna--atras {
+    animation: none;
+  }
+
+  .persiana--sube {
+    animation: none;
+    transform: scaleY(0);
+  }
+
+  .puerta__hoja,
+  .luz {
+    transition: none;
+  }
+}
