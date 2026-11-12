@@ -288,7 +288,7 @@ ataque antes de los 20 segundos (después pidió 10, en
       errores de la CSP.
       **Se espera rojo:** el conf no tiene un `location = /index.html`.
 
-- [ ] **H27 — La imagen sale de nginx 1.30 y con los paquetes de Alpine al día.** *Depende de H4.*
+- [x] **H27 — La imagen sale de nginx 1.30 y con los paquetes de Alpine al día.** *Depende de H4.*
       Lo pidió el usuario tras el escaneo del 2026-11-12: la imagen de la VPS da más de 40 Critical y
       130 High con arreglo, en curl, OpenSSL, zlib, musl, pcre2 y otros paquetes de Alpine. El tag
       `1.29-alpine` está congelado desde el 2026-05-11, así que reconstruir no arregla nada: la base

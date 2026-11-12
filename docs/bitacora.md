@@ -1666,3 +1666,85 @@ costado del pico. Las capturas muestran la flecha en el pico durante el forcejeo
 con su «¡JONK!» después de rendirse.
 
 **Sha:** `1765fa6`
+
+---
+
+## H27 — La imagen sale de nginx 1.30 y con los paquetes de Alpine al día · 2026-11-12
+
+Lo pidió el usuario tras el escaneo de CVE del 2026-11-12 sobre las imágenes de la VPS. El tag
+`nginx-unprivileged:1.29-alpine` está congelado desde el 2026-05-11, con Alpine 3.23.4: reconstruir
+no traía ningún arreglo. La base pasa a la estable, `1.30-alpine` (Alpine 3.24, nginx 1.30.6), y la
+etapa final corre `apk upgrade --no-cache` como root y vuelve al usuario 101. nginx no se mueve con
+el upgrade, porque la imagen lo fija en `/etc/apk/world`, y el upgrade va antes de los `COPY` para
+que ningún paquete pise lo que se copia. curl sale con `apk del curl`, y con él libcurl, c-ares y
+nghttp2: nginx no lo usa y el healthcheck de infra es el `wget` de busybox. El test lee el
+`Dockerfile`, y como el gate corre adentro del build, el `.dockerignore` lo deja pasar (lo marcó
+el test de H14).
+
+**Archivos:** `Dockerfile`, `.dockerignore`, `tests/despliegue.test.ts` y `docs/backlog.md`.
+
+**Gate:** `npm run gate`
+
+**Rojo** (`npx vitest run tests/despliegue.test.ts`):
+
+```
+ ❯ tests/despliegue.test.ts (13 tests | 4 failed) 12ms
+   ❯ la base de la imagen (H27) (3)
+     × actualiza los paquetes de Alpine, porque el tag de nginx congela los que trae 4ms
+     × no trae curl: nginx no lo usa y el healthcheck de infra es el wget de busybox 0ms
+     × termina como el usuario sin privilegios de nginx-unprivileged, aunque suba a root para actualizar 0ms
+   ❯ el build de la imagen (2)
+     × ve todo lo que leen los tests, porque el gate corre adentro 3ms
+AssertionError: expected '' to match /\bapk upgrade --no-cache\b/
+AssertionError: expected '' to match /\bapk del\b[^&;|]*\bcurl\b/
+AssertionError: expected undefined to be 'USER 101' // Object.is equality
+AssertionError: expected [ 'Dockerfile' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  4 failed | 9 passed (13)
+EXIT=1
+```
+
+**Verde:**
+
+```
+> hub@0.0.0 gate
+> tsc --noEmit && npm run lint && vitest run && vite build
+> hub@0.0.0 lint
+> eslint . --max-warnings=0
+ Test Files  10 passed (10)
+      Tests  139 passed (139)
+✓ built in 195ms
+EXIT=0
+```
+
+**Fuera del gate.** `docker build -t hub:h27 .` da EXIT=0, con el gate adentro (`139 passed`). La
+imagen, corriendo como en la VPS (`--read-only`, `--tmpfs /tmp`, `--cap-drop ALL`,
+`no-new-privileges`):
+
+```
+usuario: 101 (nginx)
+alpine 3.24.4, nginx version: nginx/1.30.6
+curl: no está
+Connecting to 127.0.0.1:8080 (127.0.0.1:8080)
+remote file exists
+healthcheck EXIT=0
+GET / desde afuera: 200 text/html; charset=utf-8 522B
+```
+
+Grype v0.119.0 (`docker-compose.cve.yml` de infra, sobre el `docker save`, imágenes amd64 de la
+laptop), Critical y High con arreglo:
+
+```
+antes (nginx-unprivileged:1.29-alpine, la base de la imagen de hoy)
+con arreglo:  Critical=42 High=134 Medium=54 Low=5
+sin arreglo:  Critical=1 High=10 Medium=18 Low=8
+después (hub:h27)
+con arreglo:  Critical=0 High=0 Medium=0 Low=0
+sin arreglo:  Critical=0 High=0 Medium=3 Low=0
+```
+
+Los tres Medium que quedan son el mismo, CVE-2025-60876, en busybox, busybox-binsh y ssl_client,
+sin arreglo en Alpine. La base `1.30-alpine` sin el `apk upgrade` daba todavía 16 Critical y 44
+High con arreglo (curl, brotli-libs, libexpat, libxslt, musl y zlib).
+
+**Sha:** `d6697ce`
