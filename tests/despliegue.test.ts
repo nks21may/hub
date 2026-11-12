@@ -5,6 +5,30 @@ import {describe, expect, it} from 'vitest';
 // El nginx de la imagen (H4). Vitest corre desde la raíz del repo.
 const NGINX = readFileSync(resolve(process.cwd(), 'deploy/nginx.conf'), 'utf8');
 const DOCKERIGNORE = readFileSync(resolve(process.cwd(), '.dockerignore'), 'utf8');
+const DOCKERFILE = readFileSync(resolve(process.cwd(), 'Dockerfile'), 'utf8');
+
+/**
+ * Las instrucciones de la última etapa del `Dockerfile`, la imagen que se publica: sin comentarios y
+ * con las líneas partidas con `\` ya unidas.
+ */
+function etapaFinal(): string[] {
+  const instrucciones = DOCKERFILE.split('\n')
+    .filter((linea) => !linea.trim().startsWith('#'))
+    .join('\n')
+    .replace(/\\\n/g, ' ')
+    .split('\n')
+    .map((linea) => linea.trim())
+    .filter(Boolean);
+  const desde = instrucciones.map((instruccion) => /^FROM\s/i.test(instruccion)).lastIndexOf(true);
+  return instrucciones.slice(desde);
+}
+
+/** Lo que corre la etapa final en sus `RUN`, todo junto. */
+function comandosFinales(): string {
+  return etapaFinal()
+    .filter((instruccion) => /^RUN\s/i.test(instruccion))
+    .join('\n');
+}
 
 /**
  * Si el contexto del `docker build` deja afuera una ruta, evaluando el `.dockerignore` como Docker:
@@ -123,6 +147,21 @@ describe('la imagen', () => {
   it('la CSP sigue sin dejar pasar cualquier script inline', () => {
     expect(csp()['script-src']).toContain("'self'");
     expect(csp()['script-src']).not.toContain("'unsafe-inline'");
+  });
+});
+
+describe('la base de la imagen (H27)', () => {
+  it('actualiza los paquetes de Alpine, porque el tag de nginx congela los que trae', () => {
+    expect(comandosFinales()).toMatch(/\bapk upgrade --no-cache\b/);
+  });
+
+  it('no trae curl: nginx no lo usa y el healthcheck de infra es el wget de busybox', () => {
+    expect(comandosFinales()).toMatch(/\bapk del\b[^&;|]*\bcurl\b/);
+  });
+
+  it('termina como el usuario sin privilegios de nginx-unprivileged, aunque suba a root para actualizar', () => {
+    const usuarios = etapaFinal().filter((instruccion) => /^USER\s/i.test(instruccion));
+    expect(usuarios.at(-1)).toBe('USER 101');
   });
 });
 

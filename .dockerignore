@@ -6,9 +6,9 @@
 node_modules
 dist
 coverage
-Dockerfile
 
-# El gate corre adentro del build, así que entra todo lo que leen los tests: el design.json (H5) y
-# este mismo archivo (H14). De .impeccable queda afuera el resto, sobre todo las capturas.
+# El gate corre adentro del build, así que entra todo lo que leen los tests: el design.json (H5),
+# este mismo archivo (H14) y el Dockerfile (H27). De .impeccable queda afuera el resto, sobre todo
+# las capturas.
 .impeccable/*
 !.impeccable/design.json

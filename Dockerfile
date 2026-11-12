@@ -18,7 +18,18 @@ RUN npm run gate
 
 # nginx-unprivileged y no el oficial: corre sin root y escucha en 8080, así que el contenedor no
 # necesita root ni capabilities. El compose de infra lo monta read-only encima de eso.
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+#
+# La rama estable (H27). Un tag de nginx congela el Alpine con el que se armó: el 1.29-alpine quedó
+# en mayo de 2026, con curl, OpenSSL, zlib y musl de entonces. Por eso apk upgrade trae los
+# arreglos de Alpine que salieron después; nginx no se mueve, porque la imagen lo fija en
+# /etc/apk/world. curl sale: nginx no lo usa, y el healthcheck de infra es el wget de busybox. apk
+# necesita root, y después se vuelve al usuario 101 de la imagen. Va antes de los COPY, para que
+# ningún paquete pise lo que se copia.
+FROM nginxinc/nginx-unprivileged:1.30-alpine
+
+USER root
+RUN apk upgrade --no-cache && apk del curl
+USER 101
 
 COPY --from=build --chown=root:root /src/dist /usr/share/nginx/html
 COPY --chown=root:root deploy/nginx.conf /etc/nginx/conf.d/default.conf

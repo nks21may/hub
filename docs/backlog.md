@@ -288,6 +288,20 @@ ataque antes de los 20 segundos (después pidió 10, en
       errores de la CSP.
       **Se espera rojo:** el conf no tiene un `location = /index.html`.
 
+- [ ] **H27 — La imagen sale de nginx 1.30 y con los paquetes de Alpine al día.** *Depende de H4.*
+      Lo pidió el usuario tras el escaneo del 2026-11-12: la imagen de la VPS da más de 40 Critical y
+      130 High con arreglo, en curl, OpenSSL, zlib, musl, pcre2 y otros paquetes de Alpine. El tag
+      `1.29-alpine` está congelado desde el 2026-05-11, así que reconstruir no arregla nada: la base
+      pasa a la estable, `1.30-alpine`, y la etapa final corre `apk upgrade`. curl sale: nginx no lo
+      usa y el healthcheck de infra es el `wget` de busybox. ⚠️ **seguridad**
+      *Test:* (node) la etapa final del `Dockerfile` corre `apk upgrade --no-cache` y `apk del curl`,
+      y su último `USER` es el 101 de nginx-unprivileged: sube a root sólo para actualizar. El gate
+      corre adentro del build, así que el `.dockerignore` deja pasar el `Dockerfile`. Fuera del
+      gate, la imagen buildea, el `wget --spider` del healthcheck da OK con el contenedor corriendo
+      como en la VPS, y Grype no encuentra nada Critical ni High con arreglo.
+      **Se espera rojo:** la etapa final no tiene `apk upgrade` ni `USER`, y el `Dockerfile` queda
+      fuera del contexto del build.
+
 ## Descartados por ADR-0011
 
 Eran de la placa. Quedan anotados para que nadie los busque.
