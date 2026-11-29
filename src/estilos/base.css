@@ -26,6 +26,10 @@
   --cielo-indigo: #15287a;
   --cielo-claro: #4a8fe6;
   --particula: #d6e4ff;
+  /* Los otros dos tintes del polvo (ADR-0020), fríos como el hielo de --particula: un blanco para
+     las estrellas brillantes y un lavanda. */
+  --estrella-blanca: #f2f6ff;
+  --estrella-lavanda: #d9d2ff;
   /* El ganso (ADR-0016): un ganso común, gris pardo, con el ala más oscura y el pico y las patas
      naranjas. Son los únicos colores cálidos del hub, y no salen del ganso. */
   --ganso-pluma: #a3937e;

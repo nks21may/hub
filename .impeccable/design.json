@@ -71,7 +71,7 @@
       },
       "particula": {
         "role": "tertiary",
-        "displayName": "Polvo",
+        "displayName": "Polvo (hielo)",
         "canonical": "#d6e4ff",
         "tonalRamp": [
           "oklch(15% 0.02 262)",
@@ -83,6 +83,16 @@
           "oklch(85% 0.04 262)",
           "oklch(92% 0.04 262)"
         ]
+      },
+      "estrella-blanca": {
+        "role": "tertiary",
+        "displayName": "Estrella blanca",
+        "canonical": "#f2f6ff"
+      },
+      "estrella-lavanda": {
+        "role": "tertiary",
+        "displayName": "Estrella lavanda",
+        "canonical": "#d9d2ff"
       },
       "ganso-pluma": {
         "role": "tertiary",
@@ -377,8 +387,8 @@
       },
       {
         "name": "halo-de-mota",
-        "value": "círculo de 2,6 veces el radio de la mota, en particula, a una opacidad de energía × 0,08",
-        "purpose": "La luz tenue alrededor de una mota encendida (más de 0,25 de energía), dibujada en el canvas."
+        "value": "sprite de degradé radial por tinte: núcleo duro del tamaño de la mota y halo hasta 4 radios (16 radios en la brillante), que crece con la energía",
+        "purpose": "La luz propia de cada mota del polvo, dibujada en el canvas con drawImage (ADR-0020)."
       }
     ],
     "motion": [
@@ -505,9 +515,9 @@
   ],
   "narrative": {
     "northStar": "La grilla bien terminada",
-    "overview": "El hub es la forma estándar de la categoría (una grilla de recuadros, uno por proyecto, cada uno con su vista previa) ejecutada sin ironía y con la terminación de Linear como vara. No hay metáfora ni disfraz: lo propio sale del contenido, que son las previews reales y el conteo que llega de la VPS, y del cuidado en los bordes, la luz, el foco y el movimiento.\n\nEl mundo es un cielo azul fijo detrás de todo, iluminado por una sola fuente de luz arriba a la derecha, un poco afuera de la ventana (ADR-0020): un núcleo claro asoma en la esquina y un halo cae largo, de azul a índigo, hasta un navy casi negro abajo a la izquierda. Encima van un grano fino y un polvo de motas claras que deriva solo hacia abajo a la izquierda y se ve más cerca de la luz. El mouse corre la luz un poco, el halo y el núcleo cada uno a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.\n\nLa interacción firma del recuadro es una sola y se repite en cada uno: con hover o foco el borde se aclara, la superficie sube un tono, la preview se acerca un 3% y una luz radial sigue al puntero. Con el dedo el polvo deriva pero no reacciona. Con movimiento reducido el cielo queda quieto, el polvo tenue y sin reaccionar, y no hay zoom.",
+    "overview": "El hub es la forma estándar de la categoría (una grilla de recuadros, uno por proyecto, cada uno con su vista previa) ejecutada sin ironía y con la terminación de Linear como vara. No hay metáfora ni disfraz: lo propio sale del contenido, que son las previews reales y el conteo que llega de la VPS, y del cuidado en los bordes, la luz, el foco y el movimiento.\n\nEl mundo es un cielo azul fijo detrás de todo, iluminado por una sola fuente de luz arriba a la derecha, un poco afuera de la ventana (ADR-0020): un núcleo claro asoma en la esquina y un halo cae largo, de azul a índigo, hasta un navy casi negro abajo a la izquierda. Encima van un grano fino y un polvo de motas frías en tres planos, con un puñado de estrellas brillantes, que deriva solo hacia abajo a la izquierda y se ve más cerca de la luz. El mouse corre la luz un poco, el halo y el núcleo cada uno a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.\n\nLa interacción firma del recuadro es una sola y se repite en cada uno: con hover o foco el borde se aclara, la superficie sube un tono, la preview se acerca un 3% y una luz radial sigue al puntero. Con el dedo el polvo deriva pero no reacciona. Con movimiento reducido el cielo queda quieto, el polvo tenue y sin reaccionar, y no hay zoom.",
     "keyCharacteristics": [
-      "Un cielo azul fijo a pantalla completa: una sola fuente de luz arriba a la derecha que cae larga de azul a índigo y a casi negro, respira lento y se corre con el mouse, grano y un polvo que deriva solo, se ve más cerca de la luz y se enciende por donde pasa el puntero.",
+      "Un cielo azul fijo a pantalla completa: una sola fuente de luz arriba a la derecha que cae larga de azul a índigo y a casi negro, respira lento y se corre con el mouse, grano y un polvo en tres planos, con estrellas brillantes, que deriva solo, se ve más cerca de la luz y se enciende por donde pasa el puntero.",
       "Recuadros navy traslúcidos de radio 14px con borde blanco al 8% y un filo de luz interior arriba.",
       "Geist para todo el texto; Geist Mono sólo para hosts, números y el dominio.",
       "Un único acento azul claro, reservado al foco y la selección.",
@@ -549,6 +559,7 @@
       "Don't poner una etiqueta o línea chica encima del título; el dominio va al pie, en mono.",
       "Don't usar sombras proyectadas hacia afuera ni sombras duras desplazadas; delante del cielo la profundidad es tonal.",
       "Don't llevar el azul saturado del cielo a recuadros, títulos o etiquetas: el cielo brilla atrás y el primer plano es navy.",
+      "Don't dibujar estrellas con contorno, de cinco puntas o de cuatro: una estrella es un núcleo, un halo y, en unas pocas, picos de difracción finos (ADR-0020).",
       "Don't poner la estrella de Gemini ni ninguna forma de una marca ajena en el cielo; de deepmind.google se toma la técnica, no la identidad.",
       "Don't traer CRT, pixel art, neón ni arcoíris al cromo del hub. Las previews de los proyectos muestran lo que cada proyecto es, aunque sea pixel art o neón, y no se retocan.",
       "Don't copiar las identidades vecinas: ni la ficha técnica de portfolio4 (Schibsted Grotesk e IBM Plex Mono, filas etiqueta/valor) ni la tele de museo.",

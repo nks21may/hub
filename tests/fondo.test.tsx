@@ -17,17 +17,27 @@ function movimientoReducido(reducido: boolean): void {
   );
 }
 
-/** Un canvas 2D de mentira, y el pedido de cuadros espiado: devuelve el espía. */
-function conCanvas() {
-  const contexto = {
+/** Un contexto 2D de mentira, con lo que usan el cielo y sus sprites. */
+function contextoDeMentira() {
+  const degrade = () => ({addColorStop: vi.fn()});
+  return {
     setTransform: vi.fn(),
     clearRect: vi.fn(),
     beginPath: vi.fn(),
     arc: vi.fn(),
     fill: vi.fn(),
+    fillRect: vi.fn(),
+    drawImage: vi.fn(),
+    createRadialGradient: vi.fn(degrade),
+    createLinearGradient: vi.fn(degrade),
     fillStyle: '',
     globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
   };
+}
+
+/** Un canvas 2D de mentira, y el pedido de cuadros espiado: devuelve el espía. */
+function conCanvas(contexto = contextoDeMentira()) {
   vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
     contexto as unknown as CanvasRenderingContext2D,
   );
@@ -84,6 +94,19 @@ describe('el cielo del fondo', () => {
     render(<Fondo />);
     window.dispatchEvent(new MouseEvent('pointermove', {clientX: 200, clientY: 100}));
     expect(cuadros).not.toHaveBeenCalled();
+  });
+
+  it('dibuja las motas con sprites, y no con círculos', () => {
+    movimientoReducido(true);
+    const contexto = contextoDeMentira();
+    conCanvas(contexto);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 800,
+      height: 600,
+    } as DOMRect);
+    render(<Fondo />);
+    expect(contexto.drawImage).toHaveBeenCalled();
+    expect(contexto.arc).not.toHaveBeenCalled();
   });
 
   it('sin canvas, como en jsdom, no rompe: el mouse se mueve y no pasa nada', () => {

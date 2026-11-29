@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import type {Particula} from '../src/hub/particulas.ts';
+import type {Particula, Plano} from '../src/hub/particulas.ts';
 import {
   alfa,
   apagar,
@@ -11,8 +11,8 @@ import {
   sembrar,
 } from '../src/hub/particulas.ts';
 
-function una(x: number, y: number, tam = 1): Particula {
-  return {x, y, tam, base: 0.05, energia: 0, fase: 0};
+function una(x: number, y: number, tam = 1, plano: Plano = 'medio'): Particula {
+  return {x, y, tam, base: 0.05, energia: 0, fase: 0, plano, brillante: false, destello: false, tinte: 0};
 }
 
 describe('el polvo del cielo', () => {
@@ -169,5 +169,59 @@ describe('la luz del cielo', () => {
     const p = {...una(0, 0), energia: 1};
     expect(alfa(p, iluminacion(ancho, 0, ancho, alto))).toBe(1);
     expect(alfa(p, iluminacion(0, alto, ancho, alto))).toBe(1);
+  });
+});
+
+describe('la profundidad del polvo', () => {
+  const polvo = sembrar(1600, 900, azarConSemilla(2026));
+  const del = (plano: Plano) => polvo.filter((p) => p.plano === plano);
+
+  it('reparte las motas en tres planos: la mayoría lejanas, muy pocas cercanas, y cada plano más grande que el anterior', () => {
+    const lejanas = del('lejano');
+    const medias = del('medio');
+    const cercanas = del('cercano');
+    expect(lejanas.length + medias.length + cercanas.length).toBe(polvo.length);
+    expect(lejanas.length).toBeGreaterThan(polvo.length / 2);
+    expect(medias.length).toBeGreaterThan(0);
+    expect(cercanas.length).toBeGreaterThan(0);
+    expect(cercanas.length).toBeLessThan(polvo.length * 0.05);
+    expect(Math.max(...lejanas.map((p) => p.tam))).toBeLessThan(Math.min(...medias.map((p) => p.tam)));
+    expect(Math.max(...medias.map((p) => p.tam))).toBeLessThan(Math.min(...cercanas.map((p) => p.tam)));
+  });
+
+  it('entre el 1% y el 3% son estrellas brillantes, ninguna cercana, y sólo algunas llevan destello', () => {
+    const brillantes = polvo.filter((p) => p.brillante);
+    expect(brillantes.length).toBeGreaterThanOrEqual(polvo.length * 0.01);
+    expect(brillantes.length).toBeLessThanOrEqual(polvo.length * 0.03);
+    expect(brillantes.some((p) => p.plano === 'cercano')).toBe(false);
+    const destellos = polvo.filter((p) => p.destello);
+    expect(destellos.length).toBeGreaterThan(0);
+    expect(destellos.length).toBeLessThan(brillantes.length / 2);
+    expect(destellos.every((p) => p.brillante)).toBe(true);
+  });
+
+  it('hay motas de los tres tintes fríos', () => {
+    expect(new Set(polvo.map((p) => p.tinte))).toEqual(new Set([0, 1, 2]));
+  });
+
+  it('una estrella brillante apagada se ve más que cualquier mota común en el mismo lugar', () => {
+    const comunes = polvo.filter((p) => !p.brillante).map((p) => alfa(p, 0.5));
+    const brillantes = polvo.filter((p) => p.brillante).map((p) => alfa(p, 0.5));
+    expect(Math.min(...brillantes)).toBeGreaterThan(Math.max(...comunes));
+  });
+
+  it('el mouse no enciende las cercanas, que están fuera de foco', () => {
+    const cercana = una(100, 100, 3, 'cercano');
+    const media = una(100, 100);
+    encender([cercana, media], {x: 100, y: 100}, 1);
+    expect(cercana.energia).toBe(0);
+    expect(media.energia).toBeCloseTo(1);
+  });
+
+  it('las cercanas derivan más rápido que las lejanas', () => {
+    const lejana = una(500, 300, 0.5, 'lejano');
+    const cercana = una(500, 300, 3, 'cercano');
+    derivar([lejana, cercana], 1, 1000, 800);
+    expect(500 - cercana.x).toBeGreaterThan(500 - lejana.x);
   });
 });

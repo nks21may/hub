@@ -13,11 +13,24 @@ import {
 } from './particulas.ts';
 import type {Punto} from './puntero.ts';
 import {PUNTERO_DIBUJADO, acercar, paralaje} from './puntero.ts';
+import {crearSprites} from './sprites.ts';
 
 /** La semilla del polvo: el mismo cielo en cada visita. */
 const SEMILLA = 2026;
 /** Cuánto tiene que moverse el mouse en un cuadro, en píxeles, para encender del todo. */
 const MOVIMIENTO_PLENO = 6;
+/** Los tokens de los tres tintes del polvo, en el orden de `Particula.tinte` (ADR-0020). */
+const TINTES = ['--particula', '--estrella-blanca', '--estrella-lavanda'];
+/**
+ * Cuántos radios mide el sprite de cada forma al estamparlo: el núcleo duro de la mota queda del
+ * tamaño de la mota, la brillante lleva más halo, el bokeh es un disco y el destello, picos largos.
+ */
+const LADO_MOTA = 8;
+const LADO_BRILLANTE = 16;
+const LADO_BOKEH = 2.2;
+const LADO_DESTELLO = 26;
+/** Cuánto se ven los picos de un destello, comparados con su estrella. */
+const ALFA_DESTELLO = 0.55;
 
 /**
  * El cielo del fondo (ADR-0012): un navy casi negro con una sola fuente de luz arriba a la derecha,
@@ -41,17 +54,30 @@ export function Fondo() {
     let ancho = 0;
     let alto = 0;
     let escala = 1;
-    let color = '';
     let cursor: Punto | undefined;
     let suave: Punto | undefined;
     let cuadro = 0;
     let antes = 0;
 
+    // Los tintes salen de los tokens, que el canvas hereda de :root; sin ellos, el color del canvas.
+    const estilo = getComputedStyle(canvas);
+    const sprites = crearSprites(
+      TINTES.map((token) => estilo.getPropertyValue(token).trim() || estilo.color),
+    );
+    if (!sprites) return;
+
+    /** Estampa un sprite centrado en un punto, de un lado dado. */
+    function estampar(sprite: HTMLCanvasElement | undefined, x: number, y: number, lado: number) {
+      if (!sprite || !contexto) return;
+      contexto.drawImage(sprite, x - lado / 2, y - lado / 2, lado, lado);
+    }
+
     function dibujar(ahora: number) {
-      if (!contexto) return;
+      if (!contexto || !sprites) return;
       contexto.setTransform(escala, 0, 0, escala, 0, 0);
       contexto.clearRect(0, 0, ancho, alto);
-      contexto.fillStyle = color;
+      // Los sprites se estampan mucho más chicos que su lado: con el filtro bueno no titilan al moverse.
+      contexto.imageSmoothingQuality = 'high';
       const titila = cuadro !== 0;
       for (const p of particulas) {
         const titilo = titila ? 0.75 + 0.25 * Math.sin(p.fase + ahora / 700) : 1;
@@ -61,17 +87,18 @@ export function Fondo() {
         const radio = p.tam * (1 + p.energia);
         const x = p.x + corrido.x;
         const y = p.y + corrido.y;
-        // Una mota encendida lleva un halo tenue: se lee como polvo con luz, no como un punto duro.
-        if (p.energia > 0.25) {
-          contexto.globalAlpha = p.energia * 0.08;
-          contexto.beginPath();
-          contexto.arc(x, y, radio * 2.6, 0, Math.PI * 2);
-          contexto.fill();
-        }
         contexto.globalAlpha = visible;
-        contexto.beginPath();
-        contexto.arc(x, y, radio, 0, Math.PI * 2);
-        contexto.fill();
+        if (p.plano === 'cercano') {
+          estampar(sprites.bokeh[p.tinte], x, y, radio * LADO_BOKEH);
+        } else if (p.brillante) {
+          estampar(sprites.brillante[p.tinte], x, y, radio * LADO_BRILLANTE);
+        } else {
+          estampar(sprites.mota[p.tinte], x, y, radio * LADO_MOTA);
+        }
+        if (p.destello) {
+          contexto.globalAlpha = visible * ALFA_DESTELLO;
+          estampar(sprites.destello[p.tinte], x, y, radio * LADO_DESTELLO);
+        }
       }
       contexto.globalAlpha = 1;
     }
@@ -85,8 +112,6 @@ export function Fondo() {
       alto = caja.height;
       canvas.width = Math.round(ancho * escala);
       canvas.height = Math.round(alto * escala);
-      // El color sale del token --particula, que el CSS le pone al canvas.
-      color = getComputedStyle(canvas).color;
       particulas = sembrar(ancho, alto, azarConSemilla(SEMILLA));
       dibujar(performance.now());
     }

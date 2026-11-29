@@ -23,6 +23,8 @@ colors:
   cielo-indigo: "#15287a"
   cielo-claro: "#4a8fe6"
   particula: "#d6e4ff"
+  estrella-blanca: "#f2f6ff"
+  estrella-lavanda: "#d9d2ff"
   ganso-pluma: "#a3937e"
   ganso-ala: "#75675a"
   ganso-pico: "#f0832a"
@@ -114,14 +116,14 @@ components:
 
 El hub es la forma estándar de la categoría (una grilla de recuadros, uno por proyecto, cada uno con su vista previa) ejecutada sin ironía y con la terminación de Linear como vara. No hay metáfora ni disfraz: lo propio sale del contenido, que son las previews reales y el conteo que llega de la VPS, y del cuidado en los bordes, la luz, el foco y el movimiento.
 
-El mundo es un cielo azul fijo detrás de todo, iluminado por una sola fuente de luz arriba a la derecha, un poco afuera de la ventana (ADR-0020): un núcleo claro asoma en la esquina y un halo cae largo, de azul a índigo, hasta un navy casi negro abajo a la izquierda. Encima van un grano fino y un polvo de motas claras que deriva solo hacia abajo a la izquierda y se ve más cerca de la luz. El mouse corre la luz un poco, el halo y el núcleo cada uno a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.
+El mundo es un cielo azul fijo detrás de todo, iluminado por una sola fuente de luz arriba a la derecha, un poco afuera de la ventana (ADR-0020): un núcleo claro asoma en la esquina y un halo cae largo, de azul a índigo, hasta un navy casi negro abajo a la izquierda. Encima van un grano fino y un polvo de motas frías en tres planos, con un puñado de estrellas brillantes, que deriva solo hacia abajo a la izquierda y se ve más cerca de la luz. El mouse corre la luz un poco, el halo y el núcleo cada uno a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.
 
 La interacción firma del recuadro es una sola y se repite en cada uno: con hover o foco el borde se aclara, la superficie sube un tono, la preview se acerca un 3% y una luz radial sigue al puntero. Con el dedo el polvo deriva pero no reacciona. Con movimiento reducido el cielo queda quieto, el polvo tenue y sin reaccionar, y no hay zoom.
 
 Encima de todo pasea un ganso (ADR-0014, ADR-0016): un ganso común, vectorial, gris pardo, de cuello largo y cuerpo pesado, con el pico y las patas naranjas. Camina a un punto al azar de la ventana, se para un rato y vuelve a caminar. No ataja ningún click y queda fuera del árbol de accesibilidad; con movimiento reducido no está.
 
 **Key Characteristics:**
-- Un cielo azul fijo a pantalla completa: una sola fuente de luz arriba a la derecha que cae larga de azul a índigo y a casi negro, respira lento y se corre con el mouse, grano y un polvo que deriva solo, se ve más cerca de la luz y se enciende por donde pasa el puntero.
+- Un cielo azul fijo a pantalla completa: una sola fuente de luz arriba a la derecha que cae larga de azul a índigo y a casi negro, respira lento y se corre con el mouse, grano y un polvo en tres planos, con estrellas brillantes, que deriva solo, se ve más cerca de la luz y se enciende por donde pasa el puntero.
 - Recuadros navy traslúcidos de radio 14px con borde blanco al 8% y un filo de luz interior arriba.
 - Geist para todo el texto; Geist Mono sólo para hosts, números y el dominio.
 - Un único acento azul claro, reservado al foco y la selección.
@@ -142,7 +144,9 @@ Una paleta fría y azul: un cielo saturado detrás y un cromo navy casi monocrom
 Los tres van en `mix-blend-mode: screen`, mezclados e interpolados en oklab, y son también tres cuadrados del favicon, junto a uno de `texto` sobre `fondo`.
 
 ### Tertiary
-- **Polvo** (`particula`): el color de las motas del canvas, que lo lee de la propiedad `color` del canvas. En reposo se ven al 4–14% de opacidad (unas pocas, al 26–36%); encendidas llegan a opacidad plena.
+- **Polvo** (`particula`): el hielo, el tinte de la mayoría de las motas del canvas, que lo lee del token. En reposo se ven al 8–32% de opacidad según su plano y la luz que les llega (las brillantes, al 75–100%); encendidas llegan a opacidad plena.
+- **Estrella blanca** (`estrella-blanca`): el segundo tinte del polvo, el de casi todas las estrellas brillantes y de una de cada cinco motas.
+- **Estrella lavanda** (`estrella-lavanda`): el tercer tinte del polvo, frío como los otros dos, en una de cada cinco motas.
 - **Pluma de ganso** (`ganso-pluma`): el cuerpo, el cuello y la cabeza del ganso, y las dos plumas marcadas del ala.
 - **Ala de ganso** (`ganso-ala`): el ala, más oscura que la pluma.
 - **Pico de ganso** (`ganso-pico`): el pico y la pata de adelante. Es el único naranja del hub.
@@ -220,7 +224,7 @@ Hay dos planos. Atrás, el cielo, que es el único lugar con profundidad atmosf�
 
 ## Shapes
 
-Esquinas suaves y consistentes: 14px (`recuadro`) en recuadros y esqueletos, y la preview recorta su anillo a 13px arriba para seguir el borde. La tecla usa 6px (`tecla`). El halo y el núcleo de la luz del cielo son círculos y las motas, puntos redondos de 0,5 a 1,6px de radio. Todos los bordes son de 1px, salvo el inferior de la tecla, de 2px, que la asienta como una tecla física.
+Esquinas suaves y consistentes: 14px (`recuadro`) en recuadros y esqueletos, y la preview recorta su anillo a 13px arriba para seguir el borde. La tecla usa 6px (`tecla`). El halo y el núcleo de la luz del cielo son círculos y las motas, puntos redondos de 0,4 a 1,3px de radio con su halo, o discos blandos de 3 a 6px; ninguna tiene contorno de estrella. Todos los bordes son de 1px, salvo el inferior de la tecla, de 2px, que la asienta como una tecla física.
 
 ## Components
 
@@ -245,7 +249,10 @@ Fijo a pantalla completa, detrás de todo y fuera del árbol de accesibilidad.
 - **Fondo:** `fondo` liso; todo el color lo pone la luz.
 - **Fuente de luz** (ADR-0020): una sola, arriba a la derecha y un poco afuera, en el 104% del ancho y el −10% del alto, en `screen`. El **halo** es un `radial-gradient(circle 140vmax in oklab)` sobre una capa 12% más grande que la ventana por lado, de `cielo-azul` al 82% a `cielo-indigo` al 8% y a transparente, en ocho paradas que caen cada vez más lento: no se ve el borde y no hay zonas grises. El **núcleo**, de clamp(520px, 64vw, 1120px) y centrado en la fuente, va de `cielo-claro` al 88% a `cielo-azul` y a transparente, en seis paradas, y asoma en la esquina. Respiran en 34s y 26s (al revés), `ease-in-out` y alternados, con hasta 2% de corrimiento y 5% de escala. El mouse los corre con `translate` hasta 32px en x y 22px en y, cada uno a su profundidad (0,6 y 1,3).
 - **Grano:** `feTurbulence` fractal (frecuencia 0,85, dos octavas) desaturado, al 6% en `overlay`, para que el degradé no haga escalones.
-- **Polvo:** un canvas 2D con una mota cada 28px (el 62% de las celdas, corrida al azar, con semilla fija: el mismo cielo en cada visita). El mouse enciende las motas a menos de 190px según cuánto se mueve, las agranda hasta el doble y las empuja hasta 8px hacia afuera; una mota encendida lleva un halo de 2,6 veces su radio al 8% de su energía y se apaga con τ de 1,2 s. Las motas derivan solas hacia abajo a la izquierda, a 35° de la horizontal y a 8–24 px/s según su tamaño (las grandes, más rápido); la que sale por un borde entra por el opuesto, y la estela deriva con ellas. Las motas en reposo titilan un poco, y apagadas se ven según la luz que les llega: enteras junto a la fuente y al 35% en lo oscuro (`iluminacion`, una gaussiana de la distancia a la fuente, con un alcance de 0,62 diagonales de la ventana). El puntero se suaviza con τ de 0,12 s. El canvas se dibuja en cada cuadro mientras la pestaña está a la vista (ADR-0013).
+- **Polvo:** un canvas 2D con una mota cada 28px (el 62% de las celdas, corrida al azar, con semilla fija: el mismo cielo en cada visita), en tres planos (ADR-0020). El **lejano** lleva tres cuartos de las motas, de 0,4 a 0,75px de radio y al 8–22% apagadas; el **medio**, un cuarto, de 0,8 a 1,3px y al 16–32%; el **cercano**, menos del 2%, son discos desenfocados (bokeh) de 3 a 6px, al 8–16%. Entre las lejanas y las medias, el 1,8% son **estrellas brillantes**, al 75–100%, con un núcleo chico y un halo largo, y una de cada cuatro brillantes es un **destello**: lleva además picos de difracción finos, horizontal y vertical, de 26 radios de largo y al 55% de su estrella, como en una foto. Nunca un contorno de estrella.
+- **Sprites:** cada forma (mota, brillante, bokeh y destello) se dibuja una vez por tinte en un canvas de 32px, como máscara de alfa teñida con `source-in`, y se estampa con `drawImage` y `imageSmoothingQuality: high`. La mota mide 8 radios, con el núcleo duro del tamaño de la mota; la brillante, 16; el bokeh, 2,2.
+- **Encendido:** el mouse enciende las motas lejanas y medias a menos de 190px según cuánto se mueve, las agranda hasta el doble (el halo del sprite crece con ellas) y las empuja hasta 8px hacia afuera; se apagan con τ de 1,2 s. Las cercanas no se encienden: están fuera de foco.
+- **Deriva:** las motas derivan solas hacia abajo a la izquierda, a 35° de la horizontal y a 9–30 px/s según su tamaño (las cercanas, más rápido); la que sale por un borde entra por el opuesto, y la estela deriva con ellas. Las motas en reposo titilan un poco, y apagadas se ven según la luz que les llega: enteras junto a la fuente y al 45% en lo oscuro (`iluminacion`, una gaussiana de la distancia a la fuente, con un alcance de 0,62 diagonales de la ventana). El puntero se suaviza con τ de 0,12 s. El canvas se dibuja en cada cuadro mientras la pestaña está a la vista (ADR-0013).
 - **Quieto:** con `prefers-reduced-motion` la luz no respira ni sigue al mouse y el polvo queda tenue y quieto; con el dedo el polvo deriva pero no reacciona.
 
 ### Ganso
@@ -278,6 +285,7 @@ El easter egg de ADR-0014. Un ganso común (ADR-0016) de 64×64px, dibujado en S
 - **Don't** poner una etiqueta o línea chica encima del título; el dominio va al pie, en mono.
 - **Don't** usar sombras proyectadas hacia afuera ni sombras duras desplazadas; delante del cielo la profundidad es tonal.
 - **Don't** llevar el azul saturado del cielo a recuadros, títulos o etiquetas: el cielo brilla atrás y el primer plano es navy.
+- **Don't** dibujar estrellas con contorno, de cinco puntas o de cuatro: una estrella es un núcleo, un halo y, en unas pocas, picos de difracción finos (ADR-0020).
 - **Don't** poner la estrella de Gemini ni ninguna forma de una marca ajena en el cielo; de deepmind.google se toma la técnica, no la identidad.
 - **Don't** traer CRT, pixel art, neón ni arcoíris al cromo del hub. Las previews de los proyectos muestran lo que cada proyecto es, aunque sea pixel art o neón, y no se retocan.
 - **Don't** copiar las identidades vecinas: ni la ficha técnica de `portfolio4` (Schibsted Grotesk e IBM Plex Mono, filas etiqueta/valor) ni la tele de `museo`.
