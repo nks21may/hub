@@ -1748,3 +1748,134 @@ sin arreglo en Alpine. La base `1.30-alpine` sin el `apk upgrade` daba todavía 
 High con arreglo (curl, brotli-libs, libexpat, libxslt, musl y zlib).
 
 **Sha:** `d6697ce`
+
+## H28 — El cielo tiene una sola fuente de luz arriba a la derecha, y el polvo se ve más cerca de ella · 2026-11-29
+
+Lo pidió el usuario: «le falta algo para que parezca más premium», con degradés más suaves y
+estrellas con forma de estrella. Antes del test, la decisión:
+[ADR-0020](adr/0020-el-cielo-tiene-una-fuente-de-luz.md) (commit `6a708cc`), que cambia las tres
+luces y el degradé de ADR-0012 por una sola fuente, y descarta el contorno de estrella. Se siguió en
+la rama `loop/pato`, donde se hizo H27.
+
+Salen el degradé lineal a 205° y la luz índigo de la izquierda; el fondo queda en `fondo` liso. La
+fuente es un halo (`radial-gradient(circle 140vmax in oklab)` sobre una capa 12% más grande que la
+ventana, de `cielo-azul` a `cielo-indigo` y a transparente, en ocho paradas) y un núcleo de
+`cielo-claro` centrado en la fuente, en el 104% del ancho y el −10% del alto. Respiran en 34 s y
+26 s y el mouse los corre como antes, a profundidades 0,6 y 1,3. `iluminacion` es una gaussiana de
+la distancia a esa misma fuente, y `alfa` deja una mota apagada entre el 35% y el 100% de su brillo
+según la luz que le llega; encendida, plena. En el navegador, a 1440×900 la esquina de arriba a la
+derecha brilla y la grilla queda sobre lo oscuro; en el celular (375×812) la luz baja más, porque
+el halo se mide con `vmax`.
+
+**Archivos:** `src/hub/particulas.ts` (`iluminacion` y `alfa`), `src/hub/Fondo.tsx` (el halo y el
+núcleo, y el alfa de cada mota según la luz), `src/hub/hub.css` (el cielo), `tests/particulas.test.ts`,
+`tests/fondo.test.tsx`, `DESIGN.md`, `.impeccable/design.json` y el ADR-0020 (el «A favor», que
+decía que la luz caía sobre el título y no es así).
+
+**Gate:** `npm run gate`
+
+**Rojo:**
+
+```
+> hub@0.0.0 gate
+> tsc --noEmit && npm run lint && vitest run && vite build
+tests/particulas.test.ts(4,3): error TS2305: Module '"../src/hub/particulas.ts"' has no exported member 'alfa'.
+tests/particulas.test.ts(10,3): error TS2305: Module '"../src/hub/particulas.ts"' has no exported member 'iluminacion'.
+EXIT=2
+```
+
+Y el del cielo, con `npx vitest run tests/fondo.test.tsx`:
+
+```
+ ❯ tests/fondo.test.tsx (8 tests | 1 failed) 81ms
+     × tiene una sola fuente de luz: el halo y el núcleo 8ms
+AssertionError: expected [ 'cielo__luz cielo__luz--azul', …(2) ] to deeply equal [ 'cielo__luz cielo__luz--halo', …(1) ]
+-   "cielo__luz cielo__luz--halo",
+-   "cielo__luz cielo__luz--nucleo",
++   "cielo__luz cielo__luz--azul",
++   "cielo__luz cielo__luz--indigo",
++   "cielo__luz cielo__luz--claro",
+      Tests  1 failed | 7 passed (8)
+EXIT=1
+```
+
+**Verde:**
+
+```
+> hub@0.0.0 gate
+> tsc --noEmit && npm run lint && vitest run && vite build
+> hub@0.0.0 lint
+> eslint . --max-warnings=0
+ Test Files  10 passed (10)
+      Tests  143 passed (143)
+✓ built in 91ms
+EXIT=0
+```
+
+**Sha:** `2c92af1`
+
+## H29 — El polvo va en tres planos, con estrellas brillantes y tintes fríos · 2026-11-29
+
+Sigue a H28, con el mismo ADR-0020. `sembrar` le da a cada mota un plano (lejano 73%, medio 25%,
+cercano 1,8%), con tamaños que no se pisan (0,4–0,75, 0,8–1,3 y 3–6 px de radio), un brillo apagado
+por plano, y un tinte: hielo (`particula`), blanco (`estrella-blanca`) o lavanda
+(`estrella-lavanda`), los dos tokens nuevos. El 1,8% de las lejanas y medias son brillantes, al
+75–100%, y una de cada cuatro brillantes es un destello. `encender` saltea las cercanas, y la
+velocidad de la deriva sigue creciendo con el tamaño, acotada en 4 px de radio.
+
+Las motas se dibujan con sprites (`src/hub/sprites.ts`): cada forma se pinta una vez por tinte en
+un canvas de 32 px, como máscara de alfa teñida con `source-in`, y se estampa con `drawImage`. La
+primera versión, con el núcleo en el 12% del sprite y en 64 px, se veía apagada: en el navegador,
+ningún píxel del canvas pasaba de 150 de alfa. Con el núcleo del tamaño de la mota, un sprite propio
+para la brillante, `imageSmoothingQuality: high` y más brillo por plano, la estrella más brillante
+llega a 140 de alfa a 800×500 sin el mouse, y con él el rastro se enciende con su halo. Los picos
+del destello, ampliados ×16, son dos líneas finas que se apagan hacia las puntas, sin contorno.
+
+**Archivos:** `src/hub/particulas.ts` (`Plano`, los campos nuevos de `Particula`, `sembrar`,
+`encender` y `derivar`), `src/hub/sprites.ts` (nuevo), `src/hub/Fondo.tsx` (estampa los sprites),
+`src/estilos/base.css` (los dos tintes), `tests/particulas.test.ts`, `tests/fondo.test.tsx` (el
+contexto de mentira suma `drawImage` y los degradés), `DESIGN.md` y `.impeccable/design.json`.
+
+**Gate:** `npm run gate`
+
+**Rojo:**
+
+```
+> hub@0.0.0 gate
+> tsc --noEmit && npm run lint && vitest run && vite build
+tests/particulas.test.ts(2,25): error TS2305: Module '"../src/hub/particulas.ts"' has no exported member 'Plano'.
+tests/particulas.test.ts(15,55): error TS2353: Object literal may only specify known properties, and 'plano' does not exist in type 'Particula'.
+tests/particulas.test.ts(177,55): error TS2339: Property 'plano' does not exist on type 'Particula'.
+tests/particulas.test.ts(193,46): error TS2339: Property 'brillante' does not exist on type 'Particula'.
+tests/particulas.test.ts(197,45): error TS2339: Property 'destello' does not exist on type 'Particula'.
+tests/particulas.test.ts(204,39): error TS2339: Property 'tinte' does not exist on type 'Particula'.
+EXIT=2
+```
+
+Y el de los sprites, con `npx vitest run tests/fondo.test.tsx`:
+
+```
+ ❯ tests/fondo.test.tsx (9 tests | 1 failed) 79ms
+     × dibuja las motas con sprites, y no con círculos 5ms
+AssertionError: expected "vi.fn()" to be called at least once
+      Tests  1 failed | 8 passed (9)
+EXIT=1
+```
+
+Con el código y antes de documentar los tintes, el gate dio el rojo esperado del test de tokens:
+`ningún CSS de src/ usa un color que no esté entre los tokens del design.json`, con los dos tintes.
+
+**Verde:**
+
+```
+> hub@0.0.0 gate
+> tsc --noEmit && npm run lint && vitest run && vite build
+> hub@0.0.0 lint
+> eslint . --max-warnings=0
+ Test Files  10 passed (10)
+      Tests  150 passed (150)
+✓ built in 91ms
+EXIT=0
+```
+
+**Sha:** `4dc5786`

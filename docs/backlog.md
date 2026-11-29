@@ -309,7 +309,7 @@ suaves y estrellas. El cielo pasa a tener una sola fuente de luz arriba a la der
 tres planos con estrellas brillantes. Los cambios de diseño actualizan `DESIGN.md` y
 `.impeccable/design.json` en el mismo commit ([ADR-0007](adr/0007-frontend-disenado-con-impeccable.md)).
 
-- [ ] **H28 — El cielo tiene una sola fuente de luz arriba a la derecha, y el polvo se ve más cerca
+- [x] **H28 — El cielo tiene una sola fuente de luz arriba a la derecha, y el polvo se ve más cerca
       de ella.** *Depende de H13.* Salen el degradé lineal y la luz índigo de la izquierda; la
       fuente es un núcleo claro y un halo que cae largo, de azul claro a índigo y a `fondo`, en
       oklab y con varias paradas.
@@ -320,7 +320,7 @@ tres planos con estrellas brillantes. Los cambios de diseño actualizan `DESIGN.
       halo, y el cielo sigue fuera del árbol de accesibilidad. Se revisa en el navegador a 1440×900
       y en el celular.
       **Se espera rojo:** `iluminacion` y `alfa` no existen.
-- [ ] **H29 — El polvo va en tres planos, con estrellas brillantes y tintes fríos.** *Depende de
+- [x] **H29 — El polvo va en tres planos, con estrellas brillantes y tintes fríos.** *Depende de
       H28.* Las cercanas, grandes y desenfocadas; un puñado de brillantes con halo y, las más
       brillantes, con picos de difracción finos; tintes hielo, blanco y lavanda. Se dibujan con
       sprites.
@@ -329,7 +329,7 @@ tres planos con estrellas brillantes. Los cambios de diseño actualizan `DESIGN.
       brillantes, ninguna cercana, y sólo algunas brillantes llevan destello; hay motas de los tres
       tintes. `encender` no enciende las cercanas, y `alfa` de una brillante apagada es mayor que la
       de una común en el mismo lugar. (jsdom) con canvas, el cielo dibuja sus motas con `drawImage`
-      y pide el color de los tres tintes. Se revisa en el navegador.
+      y no con `arc`. Se revisa en el navegador.
       **Se espera rojo:** las motas no tienen plano, ni brillo, ni tinte.
 
 ## Descartados por ADR-0011
