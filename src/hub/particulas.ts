@@ -27,6 +27,33 @@ const ANGULO_DERIVA = (35 * Math.PI) / 180;
 const VELOCIDAD = 16;
 /** Cuánto sale una mota por un borde antes de entrar por el opuesto: así no aparece de golpe. */
 const MARGEN = 4;
+/**
+ * Dónde está la fuente de luz del cielo, en fracciones de la ventana: arriba a la derecha y un poco
+ * afuera (ADR-0020). Es la misma que dibuja el CSS.
+ */
+const FUENTE = {x: 1.04, y: -0.1};
+/** Hasta dónde llega la luz, en fracciones de la diagonal de la ventana. */
+const ALCANCE = 0.62;
+/** Cuánto se ve una mota apagada en lo oscuro, comparada con la misma junto a la luz. */
+const PISO = 0.35;
+
+/**
+ * Cuánta luz del cielo llega a un punto de la ventana: casi 1 arriba a la derecha, junto a la fuente,
+ * y cae suave hacia abajo a la izquierda, sin llegar a cero.
+ */
+export function iluminacion(x: number, y: number, ancho: number, alto: number): number {
+  if (ancho <= 0 || alto <= 0) return 1;
+  const distancia = Math.hypot(x - FUENTE.x * ancho, y - FUENTE.y * alto) / Math.hypot(ancho, alto);
+  return Math.exp(-((distancia / ALCANCE) ** 2));
+}
+
+/**
+ * Cuánto se ve una mota: apagada, según la luz que le llega (y su titilar); encendida por el mouse,
+ * igual en cualquier lado.
+ */
+export function alfa(p: Particula, luz: number, titilo = 1): number {
+  return Math.min(1, p.base * titilo * (PISO + (1 - PISO) * luz) + p.energia);
+}
 
 /** Un azar con semilla (mulberry32): el mismo cielo en cada visita. */
 export function azarConSemilla(semilla: number): () => number {

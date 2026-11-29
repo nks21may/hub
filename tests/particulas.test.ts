@@ -1,6 +1,15 @@
 import {describe, expect, it} from 'vitest';
 import type {Particula} from '../src/hub/particulas.ts';
-import {apagar, azarConSemilla, derivar, empuje, encender, sembrar} from '../src/hub/particulas.ts';
+import {
+  alfa,
+  apagar,
+  azarConSemilla,
+  derivar,
+  empuje,
+  encender,
+  iluminacion,
+  sembrar,
+} from '../src/hub/particulas.ts';
 
 function una(x: number, y: number, tam = 1): Particula {
   return {x, y, tam, base: 0.05, energia: 0, fase: 0};
@@ -126,5 +135,39 @@ describe('la deriva del polvo', () => {
     }
     const cuadrantes = new Set(polvo.map((p) => `${p.x < 400 ? 'i' : 'd'}${p.y < 300 ? 'a' : 'b'}`));
     expect(cuadrantes.size).toBe(4);
+  });
+});
+
+describe('la luz del cielo', () => {
+  const ancho = 1440;
+  const alto = 900;
+
+  it('es máxima arriba a la derecha y baja hacia abajo a la izquierda, sin subir nunca ni llegar a cero', () => {
+    expect(iluminacion(ancho, 0, ancho, alto)).toBeGreaterThan(0.9);
+    let antes = Infinity;
+    for (let paso = 0; paso <= 20; paso++) {
+      const x = ancho * (1 - paso / 20);
+      const y = alto * (paso / 20);
+      const luz = iluminacion(x, y, ancho, alto);
+      expect(luz).toBeLessThanOrEqual(antes);
+      expect(luz).toBeGreaterThan(0);
+      expect(luz).toBeLessThanOrEqual(1);
+      antes = luz;
+    }
+    expect(iluminacion(0, alto, ancho, alto)).toBeLessThan(0.2);
+  });
+
+  it('una mota apagada se ve más junto a la luz que abajo a la izquierda', () => {
+    const p = una(0, 0);
+    const junto = alfa(p, iluminacion(ancho, 0, ancho, alto));
+    const lejos = alfa(p, iluminacion(0, alto, ancho, alto));
+    expect(junto).toBeGreaterThan(lejos);
+    expect(lejos).toBeGreaterThan(0);
+  });
+
+  it('una mota encendida por el mouse se ve plena en cualquier lado', () => {
+    const p = {...una(0, 0), energia: 1};
+    expect(alfa(p, iluminacion(ancho, 0, ancho, alto))).toBe(1);
+    expect(alfa(p, iluminacion(0, alto, ancho, alto))).toBe(1);
   });
 });

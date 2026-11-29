@@ -58,6 +58,13 @@ describe('el cielo del fondo', () => {
     expect(cielo?.querySelector('canvas')).not.toBeNull();
   });
 
+  it('tiene una sola fuente de luz: el halo y el núcleo', () => {
+    movimientoReducido(false);
+    const {container} = render(<Fondo />);
+    const luces = [...container.querySelectorAll('.cielo__luz')].map((luz) => luz.className);
+    expect(luces).toEqual(['cielo__luz cielo__luz--halo', 'cielo__luz cielo__luz--nucleo']);
+  });
+
   it('con movimiento reducido, queda quieto', () => {
     movimientoReducido(true);
     const {container} = render(<Fondo />);

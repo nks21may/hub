@@ -51,9 +51,9 @@ de movimiento reducido no cambian.
 
 ## Consecuencias
 
-**A favor:** el cielo tiene dónde mirar y dónde descansar. La grilla queda sobre la parte oscura, con
-más contraste, y la luz cae sobre el título. El polvo se lee con profundidad y el usuario ve estrellas
-sin que haya un dibujo de estrella.
+**A favor:** el cielo tiene dónde mirar y dónde descansar: la esquina de la luz arriba a la derecha y
+la oscuridad abajo a la izquierda, donde la grilla gana contraste. El polvo se lee con profundidad y
+el usuario ve estrellas sin que haya un dibujo de estrella.
 
 **En contra:**
 

@@ -1,7 +1,16 @@
 import {useEffect, useRef} from 'react';
 import {sinMovimiento} from './movimiento.ts';
 import type {Particula} from './particulas.ts';
-import {apagar, azarConSemilla, derivar, empuje, encender, sembrar} from './particulas.ts';
+import {
+  alfa,
+  apagar,
+  azarConSemilla,
+  derivar,
+  empuje,
+  encender,
+  iluminacion,
+  sembrar,
+} from './particulas.ts';
 import type {Punto} from './puntero.ts';
 import {PUNTERO_DIBUJADO, acercar, paralaje} from './puntero.ts';
 
@@ -11,12 +20,12 @@ const SEMILLA = 2026;
 const MOVIMIENTO_PLENO = 6;
 
 /**
- * El cielo del fondo (ADR-0012): un navy casi negro con luces grandes de azul y de índigo que
- * derivan lento, un grano fino y un polvo de motas que deriva solo hacia abajo a la izquierda
- * (ADR-0013) y se enciende por donde pasa el mouse (o la flecha que se lleva el ganso, ADR-0014),
- * deja estela y se apaga solo. Es decorado: queda
- * fuera del árbol de accesibilidad. Con el dedo el polvo deriva pero no reacciona; con movimiento
- * reducido se ve tenue y quieto.
+ * El cielo del fondo (ADR-0012): un navy casi negro con una sola fuente de luz arriba a la derecha,
+ * un núcleo claro y un halo que cae largo (ADR-0020), un grano fino y un polvo de motas que deriva
+ * solo hacia abajo a la izquierda (ADR-0013), se ve más cerca de la luz y se enciende por donde pasa
+ * el mouse (o la flecha que se lleva el ganso, ADR-0014), deja estela y se apaga solo. Es decorado:
+ * queda fuera del árbol de accesibilidad. Con el dedo el polvo deriva pero no reacciona; con
+ * movimiento reducido se ve tenue y quieto.
  */
 export function Fondo() {
   const quieto = sinMovimiento();
@@ -45,9 +54,9 @@ export function Fondo() {
       contexto.fillStyle = color;
       const titila = cuadro !== 0;
       for (const p of particulas) {
-        const base = titila ? p.base * (0.75 + 0.25 * Math.sin(p.fase + ahora / 700)) : p.base;
-        const alfa = Math.min(1, base + p.energia);
-        if (alfa < 0.01) continue;
+        const titilo = titila ? 0.75 + 0.25 * Math.sin(p.fase + ahora / 700) : 1;
+        const visible = alfa(p, iluminacion(p.x, p.y, ancho, alto), titilo);
+        if (visible < 0.01) continue;
         const corrido = empuje(p, suave);
         const radio = p.tam * (1 + p.energia);
         const x = p.x + corrido.x;
@@ -59,7 +68,7 @@ export function Fondo() {
           contexto.arc(x, y, radio * 2.6, 0, Math.PI * 2);
           contexto.fill();
         }
-        contexto.globalAlpha = alfa;
+        contexto.globalAlpha = visible;
         contexto.beginPath();
         contexto.arc(x, y, radio, 0, Math.PI * 2);
         contexto.fill();
@@ -141,9 +150,8 @@ export function Fondo() {
 
   return (
     <div className="cielo" ref={cielo} aria-hidden="true" data-quieto={quieto ? 'true' : 'false'}>
-      <span className="cielo__luz cielo__luz--azul" />
-      <span className="cielo__luz cielo__luz--indigo" />
-      <span className="cielo__luz cielo__luz--claro" />
+      <span className="cielo__luz cielo__luz--halo" />
+      <span className="cielo__luz cielo__luz--nucleo" />
       <canvas className="cielo__polvo" ref={lienzo} />
       <svg className="cielo__grano">
         <filter id="grano-cielo">

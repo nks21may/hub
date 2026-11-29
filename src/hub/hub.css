@@ -7,90 +7,78 @@
   isolation: isolate;
 }
 
-/* El cielo (ADR-0012): fijo detrás de todo, de un navy casi negro abajo a la izquierda a un azul
-   arriba a la derecha, con luces que derivan, el polvo que enciende el mouse y un grano fino. */
+/* El cielo (ADR-0012, ADR-0020): fijo detrás de todo, casi negro, con una sola fuente de luz arriba
+   a la derecha y un poco afuera de la ventana. El polvo que enciende el mouse y un grano fino van
+   encima. */
 .cielo {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 0% 100%, var(--fondo) 0%, transparent 60%),
-    linear-gradient(205deg, color-mix(in srgb, var(--cielo-azul) 42%, var(--fondo)) 0%, var(--fondo) 72%);
+  background: var(--fondo);
   pointer-events: none;
 }
 
 .cielo__luz {
-  --tam: clamp(560px, 70vw, 1200px);
   --hondura: 1;
 
   position: absolute;
-  width: var(--tam);
-  height: var(--tam);
-  border-radius: 50%;
   mix-blend-mode: screen;
   translate: calc(var(--px, 0) * var(--hondura) * 32px) calc(var(--py, 0) * var(--hondura) * 22px);
   will-change: transform, translate;
-  animation: deriva 30s ease-in-out infinite alternate;
+  animation: respira 34s ease-in-out infinite alternate;
 }
 
-.cielo__luz--azul {
-  top: calc(var(--tam) * -0.42);
-  right: calc(var(--tam) * -0.28);
+/* El halo: la luz que cae larga desde la fuente y cambia de tono al caer, de azul a índigo y a nada.
+   Interpola en oklab y con varias paradas, para que no se vea el borde ni haya zonas grises. Es más
+   grande que la ventana, así el paralaje y la respiración no le muestran el borde. */
+.cielo__luz--halo {
+  --hondura: 0.6;
+
+  inset: -12%;
   background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--cielo-azul) 72%, transparent),
-    transparent
+    circle 140vmax at 93% 2% in oklab,
+    color-mix(in oklab, var(--cielo-azul) 82%, transparent) 0%,
+    color-mix(in oklab, var(--cielo-azul) 68%, transparent) 9%,
+    color-mix(in oklab, var(--cielo-azul) 50%, transparent) 20%,
+    color-mix(in oklab, var(--cielo-indigo) 66%, transparent) 34%,
+    color-mix(in oklab, var(--cielo-indigo) 44%, transparent) 50%,
+    color-mix(in oklab, var(--cielo-indigo) 22%, transparent) 66%,
+    color-mix(in oklab, var(--cielo-indigo) 8%, transparent) 82%,
+    transparent 100%
   );
+  transform-origin: 93% 2%;
 }
 
-.cielo__luz--indigo {
-  --hondura: -0.7;
+/* El núcleo: la parte clara de la fuente, centrada en ella, que asoma en la esquina. */
+.cielo__luz--nucleo {
+  --tam: clamp(520px, 64vw, 1120px);
+  --hondura: 1.3;
 
-  top: 18%;
-  left: calc(var(--tam) * -0.45);
+  top: calc(-10% - var(--tam) / 2);
+  left: calc(104% - var(--tam) / 2);
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
   background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--cielo-indigo) 70%, transparent),
-    transparent
+    closest-side in oklab,
+    color-mix(in oklab, var(--cielo-claro) 88%, transparent) 0%,
+    color-mix(in oklab, var(--cielo-claro) 64%, transparent) 18%,
+    color-mix(in oklab, var(--cielo-claro) 38%, transparent) 38%,
+    color-mix(in oklab, var(--cielo-azul) 28%, transparent) 60%,
+    color-mix(in oklab, var(--cielo-azul) 10%, transparent) 82%,
+    transparent 100%
   );
-  animation-duration: 38s;
+  animation-duration: 26s;
   animation-direction: alternate-reverse;
 }
 
-.cielo__luz--claro {
-  --tam: clamp(320px, 34vw, 620px);
-  --hondura: 1.5;
-
-  top: calc(var(--tam) * -0.4);
-  right: calc(var(--tam) * -0.25);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--cielo-claro) 48%, transparent),
-    transparent
-  );
-  animation-name: deriva-claro;
-  animation-duration: 26s;
-}
-
-@keyframes deriva {
+@keyframes respira {
   from {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  50% {
-    transform: translate3d(-8%, 6%, 0) scale(1.06);
-  }
   to {
-    transform: translate3d(5%, 10%, 0) scale(0.95);
-  }
-}
-
-@keyframes deriva-claro {
-  from {
-    transform: translate3d(0, 0, 0) scale(0.92);
-  }
-  to {
-    transform: translate3d(-18%, 14%, 0) scale(1.1);
+    transform: translate3d(-2%, 2%, 0) scale(1.05);
   }
 }
 

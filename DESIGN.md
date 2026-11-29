@@ -114,14 +114,14 @@ components:
 
 El hub es la forma estándar de la categoría (una grilla de recuadros, uno por proyecto, cada uno con su vista previa) ejecutada sin ironía y con la terminación de Linear como vara. No hay metáfora ni disfraz: lo propio sale del contenido, que son las previews reales y el conteo que llega de la VPS, y del cuidado en los bordes, la luz, el foco y el movimiento.
 
-El mundo es un cielo azul fijo detrás de todo: un navy casi negro abajo a la izquierda que sube a un azul francia arriba a la derecha, con tres luces grandes (azul, índigo y una clara) que derivan lento, un grano fino y un polvo de motas claras que deriva solo hacia abajo a la izquierda. El mouse corre las luces un poco, cada una a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.
+El mundo es un cielo azul fijo detrás de todo, iluminado por una sola fuente de luz arriba a la derecha, un poco afuera de la ventana (ADR-0020): un núcleo claro asoma en la esquina y un halo cae largo, de azul a índigo, hasta un navy casi negro abajo a la izquierda. Encima van un grano fino y un polvo de motas claras que deriva solo hacia abajo a la izquierda y se ve más cerca de la luz. El mouse corre la luz un poco, el halo y el núcleo cada uno a su profundidad, y enciende el polvo por donde pasa: las motas se agrandan, llevan un halo tenue, dejan estela y se apagan solas. Encima, superficies navy traslúcidas con un borde de 1px; el azul vive en el cielo y en los grises del texto, y el color fuerte lo siguen poniendo las capturas de los proyectos.
 
 La interacción firma del recuadro es una sola y se repite en cada uno: con hover o foco el borde se aclara, la superficie sube un tono, la preview se acerca un 3% y una luz radial sigue al puntero. Con el dedo el polvo deriva pero no reacciona. Con movimiento reducido el cielo queda quieto, el polvo tenue y sin reaccionar, y no hay zoom.
 
 Encima de todo pasea un ganso (ADR-0014, ADR-0016): un ganso común, vectorial, gris pardo, de cuello largo y cuerpo pesado, con el pico y las patas naranjas. Camina a un punto al azar de la ventana, se para un rato y vuelve a caminar. No ataja ningún click y queda fuera del árbol de accesibilidad; con movimiento reducido no está.
 
 **Key Characteristics:**
-- Un cielo azul fijo a pantalla completa: degradé de navy a azul francia, tres luces que derivan y se corren con el mouse, grano y un polvo que deriva solo y se enciende por donde pasa el puntero.
+- Un cielo azul fijo a pantalla completa: una sola fuente de luz arriba a la derecha que cae larga de azul a índigo y a casi negro, respira lento y se corre con el mouse, grano y un polvo que deriva solo, se ve más cerca de la luz y se enciende por donde pasa el puntero.
 - Recuadros navy traslúcidos de radio 14px con borde blanco al 8% y un filo de luz interior arriba.
 - Geist para todo el texto; Geist Mono sólo para hosts, números y el dominio.
 - Un único acento azul claro, reservado al foco y la selección.
@@ -135,11 +135,11 @@ Una paleta fría y azul: un cielo saturado detrás y un cromo navy casi monocrom
 - **Azul hielo** (`acento`): el anillo de foco (`outline` de 2px con 3px de separación, 4px en el recuadro) y, al 35%, el fondo de la selección de texto (`seleccion`). No pinta botones, links ni títulos.
 
 ### Secondary
-- **Azul de cielo** (`cielo-azul`): la luz grande de arriba a la derecha, mezclada al 72% con transparente, y la mitad azul del degradé del cielo (42% sobre `fondo`, a 205°).
-- **Índigo de cielo** (`cielo-indigo`): la luz grande de la izquierda, al 70%.
-- **Azul claro de cielo** (`cielo-claro`): la luz chica y más brillante de la esquina superior derecha, al 48%.
+- **Azul de cielo** (`cielo-azul`): el cuerpo del halo de la fuente de luz, del 82% al 50% con transparente en el primer 20% de su radio, y el borde del núcleo.
+- **Índigo de cielo** (`cielo-indigo`): la cola del halo, del 66% al 8% entre el 34% y el 82% de su radio: la luz cambia de tono al caer.
+- **Azul claro de cielo** (`cielo-claro`): el núcleo de la fuente, del 88% al 38% en su primer 38%.
 
-Las tres luces van en `mix-blend-mode: screen` y son también tres cuadrados del favicon, junto a uno de `texto` sobre `fondo`.
+Los tres van en `mix-blend-mode: screen`, mezclados e interpolados en oklab, y son también tres cuadrados del favicon, junto a uno de `texto` sobre `fondo`.
 
 ### Tertiary
 - **Polvo** (`particula`): el color de las motas del canvas, que lo lee de la propiedad `color` del canvas. En reposo se ven al 4–14% de opacidad (unas pocas, al 26–36%); encendidas llegan a opacidad plena.
@@ -208,7 +208,7 @@ Una columna centrada de hasta 1240px con margen lateral fluido (`margen`), arrib
 
 ## Elevation & Depth
 
-Hay dos planos. Atrás, el cielo, que es el único lugar con profundidad atmosférica: luces en `screen`, grano en `overlay` y un polvo que tiene luz propia. Adelante, todo es plano con capas tonales: la profundidad sale de superficies navy traslúcidas un tono más claras que el fondo y de luces interiores, no de sombras proyectadas. Nada flota sobre la grilla ni proyecta sombra hacia afuera.
+Hay dos planos. Atrás, el cielo, que es el único lugar con profundidad atmosférica: una fuente de luz en `screen`, grano en `overlay` y un polvo que tiene luz propia. Adelante, todo es plano con capas tonales: la profundidad sale de superficies navy traslúcidas un tono más claras que el fondo y de luces interiores, no de sombras proyectadas. Nada flota sobre la grilla ni proyecta sombra hacia afuera.
 
 ### Shadow Vocabulary
 - **Filo** (`box-shadow: inset 0 1px 0 var(--filo)`): el canto de luz arriba de cada recuadro.
@@ -220,7 +220,7 @@ Hay dos planos. Atrás, el cielo, que es el único lugar con profundidad atmosf�
 
 ## Shapes
 
-Esquinas suaves y consistentes: 14px (`recuadro`) en recuadros y esqueletos, y la preview recorta su anillo a 13px arriba para seguir el borde. La tecla usa 6px (`tecla`). Las luces del cielo son círculos y las motas, puntos redondos de 0,5 a 1,6px de radio. Todos los bordes son de 1px, salvo el inferior de la tecla, de 2px, que la asienta como una tecla física.
+Esquinas suaves y consistentes: 14px (`recuadro`) en recuadros y esqueletos, y la preview recorta su anillo a 13px arriba para seguir el borde. La tecla usa 6px (`tecla`). El halo y el núcleo de la luz del cielo son círculos y las motas, puntos redondos de 0,5 a 1,6px de radio. Todos los bordes son de 1px, salvo el inferior de la tecla, de 2px, que la asienta como una tecla física.
 
 ## Components
 
@@ -242,11 +242,11 @@ Tres recuadros quietos de proporción 4:3.9, con el borde, el radio y la superfi
 
 ### Cielo (fondo)
 Fijo a pantalla completa, detrás de todo y fuera del árbol de accesibilidad.
-- **Degradé:** `linear-gradient(205deg)` de `cielo-azul` al 42% sobre `fondo` hasta `fondo` al 72%, con un `radial-gradient(120% 90% at 0% 100%)` de `fondo` que oscurece la esquina inferior izquierda.
-- **Luces:** dos de clamp(560px, 70vw, 1200px) (azul arriba a la derecha, índigo a la izquierda) y una clara de clamp(320px, 34vw, 620px) arriba a la derecha, en `screen`. Derivan en 30s, 38s (al revés) y 26s, `ease-in-out` y alternadas. El mouse las corre con `translate` hasta 32px en x y 22px en y, cada una a su profundidad (1, -0,7 y 1,5).
+- **Fondo:** `fondo` liso; todo el color lo pone la luz.
+- **Fuente de luz** (ADR-0020): una sola, arriba a la derecha y un poco afuera, en el 104% del ancho y el −10% del alto, en `screen`. El **halo** es un `radial-gradient(circle 140vmax in oklab)` sobre una capa 12% más grande que la ventana por lado, de `cielo-azul` al 82% a `cielo-indigo` al 8% y a transparente, en ocho paradas que caen cada vez más lento: no se ve el borde y no hay zonas grises. El **núcleo**, de clamp(520px, 64vw, 1120px) y centrado en la fuente, va de `cielo-claro` al 88% a `cielo-azul` y a transparente, en seis paradas, y asoma en la esquina. Respiran en 34s y 26s (al revés), `ease-in-out` y alternados, con hasta 2% de corrimiento y 5% de escala. El mouse los corre con `translate` hasta 32px en x y 22px en y, cada uno a su profundidad (0,6 y 1,3).
 - **Grano:** `feTurbulence` fractal (frecuencia 0,85, dos octavas) desaturado, al 6% en `overlay`, para que el degradé no haga escalones.
-- **Polvo:** un canvas 2D con una mota cada 28px (el 62% de las celdas, corrida al azar, con semilla fija: el mismo cielo en cada visita). El mouse enciende las motas a menos de 190px según cuánto se mueve, las agranda hasta el doble y las empuja hasta 8px hacia afuera; una mota encendida lleva un halo de 2,6 veces su radio al 8% de su energía y se apaga con τ de 1,2 s. Las motas derivan solas hacia abajo a la izquierda, a 35° de la horizontal y a 8–24 px/s según su tamaño (las grandes, más rápido); la que sale por un borde entra por el opuesto, y la estela deriva con ellas. Las motas en reposo titilan un poco. El puntero se suaviza con τ de 0,12 s. El canvas se dibuja en cada cuadro mientras la pestaña está a la vista (ADR-0013).
-- **Quieto:** con `prefers-reduced-motion` las luces no derivan, no siguen al mouse y el polvo queda tenue y quieto; con el dedo el polvo deriva pero no reacciona.
+- **Polvo:** un canvas 2D con una mota cada 28px (el 62% de las celdas, corrida al azar, con semilla fija: el mismo cielo en cada visita). El mouse enciende las motas a menos de 190px según cuánto se mueve, las agranda hasta el doble y las empuja hasta 8px hacia afuera; una mota encendida lleva un halo de 2,6 veces su radio al 8% de su energía y se apaga con τ de 1,2 s. Las motas derivan solas hacia abajo a la izquierda, a 35° de la horizontal y a 8–24 px/s según su tamaño (las grandes, más rápido); la que sale por un borde entra por el opuesto, y la estela deriva con ellas. Las motas en reposo titilan un poco, y apagadas se ven según la luz que les llega: enteras junto a la fuente y al 35% en lo oscuro (`iluminacion`, una gaussiana de la distancia a la fuente, con un alcance de 0,62 diagonales de la ventana). El puntero se suaviza con τ de 0,12 s. El canvas se dibuja en cada cuadro mientras la pestaña está a la vista (ADR-0013).
+- **Quieto:** con `prefers-reduced-motion` la luz no respira ni sigue al mouse y el polvo queda tenue y quieto; con el dedo el polvo deriva pero no reacciona.
 
 ### Ganso
 El easter egg de ADR-0014. Un ganso común (ADR-0016) de 64×64px, dibujado en SVG con formas lisas y sin contorno: gris pardo, de cuello largo y cuerpo pesado, con la cabeza chica, la rabadilla blanca y la cola corta. Antes fue un pato: blanco, que parecía una gaviota (H15), y después amarillo (H17). Plumas en `ganso-pluma`, ala en `ganso-ala` con dos plumas marcadas en `ganso-pluma`, rabadilla en `texto`, ojo en `fondo` con un brillo en `texto`, y pico y patas en `ganso-pico`. El pico se dibuja detrás de la cabeza, que le tapa la base.
