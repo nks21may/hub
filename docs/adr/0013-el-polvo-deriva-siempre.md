@@ -1,6 +1,7 @@
 # ADR-0013 — El polvo del cielo deriva siempre hacia abajo a la izquierda
 
-- **Estado:** aceptado
+- **Estado:** aceptado; [ADR-0020](0020-el-cielo-tiene-una-fuente-de-luz.md) reparte el polvo en tres
+  planos
 - **Fecha:** 2026-10-27
 - **Decide:** que el polvo del cielo se mueve solo, sin el mouse; suma a ADR-0012 y cambia una de sus
   consecuencias

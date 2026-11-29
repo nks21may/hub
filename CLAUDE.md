@@ -41,6 +41,7 @@ aunque los tests pasen.
    [ADR-0011](docs/adr/0011-el-hub-es-una-grilla-de-proyectos.md),
    [ADR-0012](docs/adr/0012-el-fondo-es-un-cielo-de-particulas.md),
    [ADR-0013](docs/adr/0013-el-polvo-deriva-siempre.md),
+   [ADR-0020](docs/adr/0020-el-cielo-tiene-una-fuente-de-luz.md),
    [ADR-0014](docs/adr/0014-el-pato-secuestra-el-cursor.md),
    [ADR-0015](docs/adr/0015-el-pato-hace-cuac-con-sonido.md),
    [ADR-0016](docs/adr/0016-el-pato-pasa-a-ser-un-ganso.md),
