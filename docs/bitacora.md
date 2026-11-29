@@ -1827,8 +1827,9 @@ Las motas se dibujan con sprites (`src/hub/sprites.ts`): cada forma se pinta una
 un canvas de 32 px, como máscara de alfa teñida con `source-in`, y se estampa con `drawImage`. La
 primera versión, con el núcleo en el 12% del sprite y en 64 px, se veía apagada: en el navegador,
 ningún píxel del canvas pasaba de 150 de alfa. Con el núcleo del tamaño de la mota, un sprite propio
-para la brillante, `imageSmoothingQuality: high` y más brillo por plano, la estrella más brillante
-llega a 140 de alfa a 800×500 sin el mouse, y con él el rastro se enciende con su halo. Los picos
+para la brillante, `imageSmoothingQuality: high` y más brillo por plano, a 800×500 y sin el mouse
+la estrella más brillante llega a 226 de alfa y 12 píxeles pasan de 100; con el mouse, el rastro se
+enciende con su halo. Los picos
 del destello, ampliados ×16, son dos líneas finas que se apagan hacia las puntas, sin contorno.
 
 **Archivos:** `src/hub/particulas.ts` (`Plano`, los campos nuevos de `Particula`, `sembrar`,
