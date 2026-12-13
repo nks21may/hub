@@ -25,7 +25,9 @@ RUN npm run gate
 # /etc/apk/world. curl sale: nginx no lo usa, y el healthcheck de infra es el wget de busybox. apk
 # necesita root, y después se vuelve al usuario 101 de la imagen. Va antes de los COPY, para que
 # ningún paquete pise lo que se copia.
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+# La imagen sale de nginx/: la de nginxinc/ dejó de publicarse en nginx 1.30.6 (octubre de 2026),
+# y 1.30.7 a 1.30.9 trajeron arreglos de seguridad.
+FROM nginx/nginx-unprivileged:1.30-alpine
 
 USER root
 RUN apk upgrade --no-cache && apk del curl

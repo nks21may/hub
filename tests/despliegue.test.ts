@@ -151,6 +151,10 @@ describe('la imagen', () => {
 });
 
 describe('la base de la imagen (H27)', () => {
+  it('sale de nginx/nginx-unprivileged, porque la de nginxinc/ quedó en nginx 1.30.6 (H30)', () => {
+    expect(etapaFinal()[0]).toMatch(/^FROM nginx\/nginx-unprivileged:[\d.]+-alpine$/);
+  });
+
   it('actualiza los paquetes de Alpine, porque el tag de nginx congela los que trae', () => {
     expect(comandosFinales()).toMatch(/\bapk upgrade --no-cache\b/);
   });
