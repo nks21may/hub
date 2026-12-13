@@ -1880,3 +1880,58 @@ EXIT=0
 ```
 
 **Sha:** `4dc5786`
+
+## H30 — La imagen sale de `nginx/nginx-unprivileged`, donde nginx la sigue publicando · 2026-12-13
+
+Pedido del usuario, tras el escaneo de CVE del 2026-12-12 sobre las imágenes de la VPS (Grype v0.119.0). `nginxinc/nginx-unprivileged` dejó de publicarse en nginx 1.30.6 (octubre de 2026): nginx la mudó a `nginx/nginx-unprivileged` (issue #428 de `nginx/docker-nginx-unprivileged`), que tiene 1.30.9 desde el 2026-12-09. Así, reconstruir no traía nginx 1.30.7, que arregla 5 Critical y 1 High. Ninguno de esos seis aplica con el `nginx.conf` de hoy (HTTP/1.1 en el 8080, sin TLS, HTTP/2, HTTP/3, proxy ni correo), pero la base congelada tampoco recibiría los que sí. El `FROM` pasa a `nginx/nginx-unprivileged:1.30-alpine`; lo demás de la etapa final (el `apk upgrade`, `apk del curl` y el usuario 101) no cambia.
+
+**Gate:** `npm run gate`
+
+**Rojo** (`npm run gate`, antes del código):
+
+```
+ FAIL  tests/despliegue.test.ts > la base de la imagen (H27) > sale de nginx/nginx-unprivileged, porque la de nginxinc/ quedó en nginx 1.30.6 (H30)
+AssertionError: expected 'FROM nginxinc/nginx-unprivileged:1.30…' to match /^FRO…/nginx-unprivileged:[\d.]+-alpine$
++ Received:
+"FROM nginxinc/nginx-unprivileged:1.30-alpine"
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 150 passed (151)
+```
+
+**Verde** (`npm run gate`):
+
+```
+ Test Files  10 passed (10)
+      Tests  151 passed (151)
+✓ built in 190ms
+EXIT=0
+```
+
+**La imagen**, construida en la laptop y corriendo como en la VPS (`--read-only`, `--tmpfs /tmp`,
+`--cap-drop ALL`, `no-new-privileges`), sin el catálogo montado:
+
+```
+usuario: 101
+nginx version: nginx/1.30.9
+alpine 3.24.4
+curl: no está
+healthcheck (wget --spider http://127.0.0.1:8080/)   EXIT=0
+/                 200
+/vista.mp4        404 (el hub no sirve vista propia)
+/.git/config      404
+```
+
+Grype v0.119.0 (`docker-compose.cve.yml` de infra, sobre el `docker save`, imagen amd64 de la
+laptop construida con `--pull --no-cache`):
+
+| Imagen | Graves con arreglo | Lo que queda |
+|---|---|---|
+| antes (la de la VPS) | 19 (5 Critical): nginx 1.30.6, OpenSSL 3.5.9 y busybox | |
+| después | 0 | 3 Medium sin arreglo (busybox) |
+
+**Notas:**
+
+- Hecho en un worktree aparte (`infra/nginx-unprivileged`, desde `main`). Nada pusheado: mover `main`
+  lo decide el usuario.
+
+**Sha:** `5b4c364`

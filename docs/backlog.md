@@ -302,6 +302,18 @@ ataque antes de los 20 segundos (después pidió 10, en
       **Se espera rojo:** la etapa final no tiene `apk upgrade` ni `USER`, y el `Dockerfile` queda
       fuera del contexto del build.
 
+- [x] **H30 — La imagen sale de `nginx/nginx-unprivileged`, donde nginx la sigue publicando.** *Depende de H27.*
+      Lo pidió el usuario desde `P:\infra`, con el escaneo de las imágenes de la VPS del 2026-12-12
+      (Grype v0.119.0): la imagen tiene nginx 1.30.6, con 5 Critical y 1 High arreglados en 1.30.7.
+      Reconstruir no lo arregla: `nginxinc/nginx-unprivileged` dejó de publicarse en 1.30.6 (octubre de
+      2026), y nginx la sigue publicando en `nginx/nginx-unprivileged` (1.30.9 desde el 2026-12-09).
+      Ninguno de los seis aplica con el `nginx.conf` de hoy (HTTP/1.1 en el 8080, sin TLS, HTTP/2,
+      HTTP/3, proxy ni correo), pero la base congelada tampoco recibiría los que sí. ⚠️ **seguridad**
+      *Test:* (node) la etapa final del `Dockerfile` sale de `nginx/nginx-unprivileged:<versión>-alpine`.
+      Fuera del gate, la imagen buildea con nginx 1.30.9, el healthcheck da OK con el contenedor
+      corriendo como en la VPS, y Grype no encuentra nada Critical ni High con arreglo.
+      **Se espera rojo:** la etapa final sale de `nginxinc/nginx-unprivileged`.
+
 ## Fase 5 — El cielo con luz ([ADR-0020](adr/0020-el-cielo-tiene-una-fuente-de-luz.md))
 
 Lo pidió el usuario el 2026-11-29: «le falta algo para que parezca más premium», con degradés más
